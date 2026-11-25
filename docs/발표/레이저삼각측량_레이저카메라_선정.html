@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레이저 삼각측량 센서: 레이저와 카메라 선정</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1c1a17; --muted:#6a645b; --line:#e0dbd0;
+  --accent:#1f5fbf; --accent-soft:#e6eefb; --ok:#1d8a57; --ok-soft:#e1f3e9;
+  --warn:#b8740c; --warn-soft:#fbefd9; --bad:#bf3a2c; --bad-soft:#f9e2de;
+  --beam:#1f6fe0; --stage:#ffffff; --part:#9bb7e6; --metal:#9aa3b2; --body:#3b4252;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --bar:#a9c4ee;
+  --r1:#dbe8fa; --r2:#a9c8f2; --r3:#6fa3e6; --r4:#2a78d6; --r5:#174f9e;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14130f; --card:#201e19; --ink:#f1eee6; --muted:#a9a296; --line:#3a362e;
+    --accent:#7fb0ff; --accent-soft:#1d2b45; --ok:#5fd29b; --ok-soft:#173326;
+    --warn:#f0b04a; --warn-soft:#3a2b10; --bad:#ff8a7a; --bad-soft:#40201b;
+    --beam:#6aa8ff; --stage:#1a1914; --part:#5d7fb8; --metal:#6c7482; --body:#4a5263;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --bar:#35507c;
+    --r1:#1d2b45; --r2:#27457a; --r3:#3565b0; --r4:#5c8fe0; --r5:#a9c8f2;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow:hidden;word-break:keep-all}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--stage);border:1px solid var(--line);border-radius:18px;
+  padding:40px 64px 84px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.kicker{font-size:15px;letter-spacing:.06em;color:var(--accent);font-weight:700;margin-bottom:8px}
+h1{font-size:52px;line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:33px;line-height:1.25;font-weight:800;letter-spacing:-.01em;margin-bottom:18px}
+h3{font-size:21px;font-weight:700;margin-bottom:6px}
+p,li{font-size:21px;line-height:1.5}
+.lead{font-size:25px;line-height:1.5;color:var(--ink)}
+.muted{color:var(--muted)}
+.small{font-size:17px}
+.tiny{font-size:14px;color:var(--muted)}
+ul{padding-left:1.1em}
+li{margin:5px 0}
+b,strong{font-weight:700}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card.soft{background:var(--accent-soft);border-color:transparent}
+.card.ok{background:var(--ok-soft);border-color:transparent}
+.card.warn{background:var(--warn-soft);border-color:transparent}
+.card.bad{background:var(--bad-soft);border-color:transparent}
+.card h3{font-size:20px}
+.card p,.card li{font-size:18px;line-height:1.45}
+.num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+  background:var(--accent);color:#fff;font-weight:700;font-size:17px;margin-right:10px;flex:none}
+.row{display:flex;align-items:center;gap:12px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;text-align:left;font-size:17px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.r,th.r{text-align:right}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:15px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.flex1{flex:1;min-height:0}
+.center{display:flex;flex-direction:column;justify-content:center}
+svg{display:block;max-width:100%}
+.slide>svg{flex:none}
+svg text{font-family:inherit;fill:var(--ink)}
+svg .m{fill:var(--muted)}
+svg .w{fill:#fff}
+svg .y{fill:#ffd27a}
+svg .dim{fill:#aeb6c5}
+.foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;
+  font-size:13px;color:var(--muted)}
+.src{position:absolute;left:64px;right:64px;bottom:42px;font-size:13px;line-height:1.35;color:var(--muted)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.step{display:flex;gap:12px;align-items:flex-start;margin:9px 0}
+.step .t{font-weight:700;font-size:20px}
+.step .d{font-size:17px;color:var(--muted);line-height:1.45}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.tile .v{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.tile .k{font-size:16px;color:var(--muted);line-height:1.35}
+.mk{font-weight:800;margin-right:5px}
+.mk.ok{color:var(--ok)}.mk.warn{color:var(--warn)}.mk.bad{color:var(--bad)}.mk.unk{color:var(--muted)}
+.mx th,.mx td{font-size:17px;padding:6px 9px;line-height:1.3}
+.mx td:first-child{white-space:nowrap}
+.mx .sub{font-weight:400;font-size:15px;color:var(--muted)}
+.mx td:first-child{font-weight:700}
+.mx tr.pick td{background:var(--accent-soft)}
+.legend{display:flex;gap:18px;font-size:15px;color:var(--muted);align-items:center}
+.pill{display:inline-block;border-radius:8px;padding:3px 10px;font-size:16px;font-weight:700;background:var(--accent);color:#fff}
+.crit{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center}
+.crit h3{margin-bottom:2px}
+.crit .val{font-size:19px;font-weight:700;color:var(--accent)}
+.crit p{font-size:16px;line-height:1.4;color:var(--muted)}
+#hud{position:fixed;left:0;right:0;bottom:0;height:4px;background:transparent}
+#hud i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#help{position:fixed;right:14px;top:12px;font-size:13px;color:var(--muted);background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:6px 10px;opacity:.9}
+#notes{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(1000px,92vw);
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;
+  font-size:17px;line-height:1.55;display:none;box-shadow:0 8px 30px rgba(0,0,0,.18);max-height:30vh;overflow:auto}
+#notes.on{display:block}
+#notes b{color:var(--accent)}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #viewport{position:static;display:block}
+  #deck{transform:none!important;width:auto;height:auto}
+  .slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always;margin:0;border-radius:0}
+  #hud,#help,#notes{display:none!important}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="help">→ 다음 · ← 이전 · N 발표 노트 · F 전체 화면</div>
+<div id="viewport"><div id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" data-notes="<b>한 줄 소개.</b> 지난번에는 프린터와 펌웨어를 정했습니다. 오늘은 그 위에 달 측정 장치, 곧 레이저와 카메라를 어떤 기준으로 고르고 무엇을 쓰면 좋을지 제안합니다. 순서는 원리, 선정 기준, 후보, 추천입니다.">
+  <div class="grid flex1" style="grid-template-columns:1.1fr .9fr;align-items:center;gap:28px">
+    <div>
+      <div class="kicker">cv-lab · 랩 미팅</div>
+      <h1>레이저 삼각측량 센서,<br>어떤 레이저와 카메라로<br>만들 것인가</h1>
+      <p class="lead muted" style="margin-top:24px">원리 → 선정 기준 → 후보 → 추천</p>
+    </div>
+    <svg viewBox="0 0 520 440" width="100%" role="img" aria-label="프린터 헤드에 달린 라인 레이저와 카메라가 방금 출력한 층을 보는 그림">
+      <rect x="30" y="384" width="460" height="14" rx="3" fill="var(--metal)"/>
+      <text x="36" y="424" font-size="15" class="m">베드</text>
+      <rect x="140" y="318" width="240" height="66" rx="3" fill="var(--part)"/>
+      <g stroke="#fff" stroke-opacity=".45"><line x1="140" y1="340" x2="380" y2="340"/><line x1="140" y1="362" x2="380" y2="362"/></g>
+      <text x="150" y="376" font-size="15" class="w">출력 중인 시편</text>
+      <rect x="120" y="26" width="300" height="74" rx="12" fill="var(--body)"/>
+      <text x="270" y="70" font-size="18" text-anchor="middle" class="w" font-weight="700">프린터 헤드</text>
+      <polygon points="168,100 204,100 194,136 178,136" fill="#b8740c"/>
+      <text x="96" y="130" font-size="15" class="m">노즐</text>
+      <rect x="256" y="100" width="30" height="70" rx="5" fill="var(--body)" stroke="var(--beam)" stroke-width="2"/>
+      <text x="248" y="170" font-size="15" text-anchor="end">라인 레이저</text>
+      <line x1="271" y1="170" x2="271" y2="318" stroke="var(--beam)" stroke-width="4"/>
+      <circle cx="271" cy="318" r="7" fill="var(--beam)"/>
+      <g transform="translate(366,152) rotate(30)">
+        <rect x="-24" y="-34" width="48" height="52" rx="6" fill="var(--body)"/>
+        <rect x="-13" y="18" width="26" height="18" rx="3" fill="var(--metal)"/>
+      </g>
+      <text x="408" y="150" font-size="15">카메라</text>
+      <line x1="352" y1="178" x2="271" y2="318" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="6 5"/>
+      <path d="M271 262 A56 56 0 0 1 299 270" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+      <text x="290" y="252" font-size="15" class="m">30°</text>
+      <text x="290" y="308" font-size="15" class="m">방금 출력한 층</text>
+    </svg>
+  </div>
+  <div class="foot"><span>cv-lab · 2026-11-25 기준 · 구매와 업체 문의 전 단계의 제안</span><span>1</span></div>
+</section>
+
+<!-- 2 결론 먼저 -->
+<section class="slide" data-notes="<b>결론부터 말씀드립니다.</b> 레이저는 450 nm 파란색, 1 mW 이하 라인 레이저가 기준에 가장 맞습니다. 다만 기준을 전부 채우는 제품은 찾지 못해서, 본 측정용 1순위는 견적을 받아야 하고, 그 전에 장비 연동을 확인할 시험용을 먼저 사는 두 단계를 제안합니다. 카메라도 같은 방식으로 1순위와 지금 살 수 있는 대안을 함께 제시합니다.">
+  <div class="kicker">결론 먼저</div>
+  <h2>450 nm · 1 mW 라인 레이저와 흑백 글로벌 셔터 카메라</h2>
+  <div class="flex1 center">
+  <div class="grid g2" style="margin-bottom:22px">
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><span class="pill">레이저</span><h3 style="margin:0">파란색 450 nm, 1 mW 이하, 선 모양</h3></div>
+      <table>
+        <tr><th style="width:120px">본 측정용 1순위</th><td><b>FLEXPOINT MVpico 450 nm 1 mW 30°</b><br><span class="small muted">가격과 등급 서류는 견적으로 확인해야 함</span></td></tr>
+        <tr><th>지금 살 대안</th><td><b>Quarton VLM-520-56 (녹색 520 nm)</b><br><span class="small muted">약 14만~19만 원, 장비 연동과 절차 확인용</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><span class="pill">카메라</span><h3 style="margin:0">흑백, 글로벌 셔터, 초당 120장 이상</h3></div>
+      <table>
+        <tr><th style="width:120px">본 측정용 1순위</th><td><b>Basler dart daA1440-220um</b><br><span class="small muted">본체 약 41만~50만 원, 납기와 예산 확인이 필요함</span></td></tr>
+        <tr><th>지금 살 대안</th><td><b>Innomaker OV9281 보드 (CAM-MIPI9281RAW-V2)</b><br><span class="small muted">약 6.7만 원, Raspberry Pi에 연결해 촬영 절차 확인용</span></td></tr>
+      </table>
+    </div>
+  </div>
+  <svg viewBox="0 0 1150 150" width="100%" role="img" aria-label="발표 순서: 원리, 선정 기준, 후보, 추천">
+    <g font-size="19" font-weight="700">
+      <rect x="0" y="20" width="250" height="96" rx="14" fill="var(--accent-soft)"/><text x="24" y="58">① 원리</text>
+      <rect x="300" y="20" width="250" height="96" rx="14" fill="var(--accent-soft)"/><text x="324" y="58">② 선정 기준</text>
+      <rect x="600" y="20" width="250" height="96" rx="14" fill="var(--accent-soft)"/><text x="624" y="58">③ 후보</text>
+      <rect x="900" y="20" width="250" height="96" rx="14" fill="var(--ok-soft)"/><text x="924" y="58">④ 추천</text>
+    </g>
+    <g font-size="16" class="m">
+      <text x="24" y="88" class="m">선이 밀린 만큼이 높이</text>
+      <text x="324" y="88" class="m">오차를 줄이는 조건</text>
+      <text x="624" y="88" class="m">레이저 823개, 카메라 8종</text>
+      <text x="924" y="88" class="m">1순위와 지금 살 대안</text>
+    </g>
+    <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M262 68 H288 M280 60 l8 8 l-8 8"/><path d="M562 68 H588 M580 60 l8 8 l-8 8"/><path d="M862 68 H888 M880 60 l8 8 l-8 8"/>
+    </g>
+  </svg>
+  </div>
+  <div class="src">근거: docs/레이저-조사/reports (2026-11-03, 11-04), docs/카메라-조사 (2026-11-25). 가격과 재고는 조사일 기준이며 업체 문의는 하지 않았음.</div>
+</section>
+
+<!-- 3 원리 -->
+<section class="slide" data-notes="<b>원리는 삼각형 하나입니다.</b> 레이저를 위에서 똑바로 쏘고 카메라는 30도 비스듬히 봅니다. 표면이 높아지면 카메라 사진 속에서 레이저 선이 옆으로 밀립니다. 각도와 배율을 알고 있으니 밀린 화소 수를 높이로 바꿀 수 있습니다. 우리 구성에서는 화소 한 칸이 높이 31.6 µm에 해당합니다.">
+  <div class="kicker">① 원리</div>
+  <h2>레이저 선이 사진 속에서 밀린 만큼이 높이다</h2>
+  <div class="grid flex1" style="grid-template-columns:1.25fr .75fr;align-items:center;gap:24px">
+    <svg viewBox="0 0 640 420" width="100%" role="img" aria-label="레이저를 수직으로 쏘고 카메라가 30도로 볼 때, 높이 차이가 사진 속 선의 이동으로 나타나는 그림">
+      <rect x="96" y="14" width="48" height="30" rx="5" fill="var(--body)" stroke="var(--beam)" stroke-width="2"/>
+      <text x="88" y="34" font-size="16" text-anchor="end">레이저</text>
+      <text x="110" y="150" font-size="15" class="m" text-anchor="end">수직으로 비춤</text>
+      <line x1="120" y1="44" x2="120" y2="336" stroke="var(--beam)" stroke-width="4"/>
+      <rect x="20" y="336" width="330" height="14" rx="3" fill="var(--metal)"/>
+      <rect x="20" y="266" width="170" height="70" fill="var(--part)"/>
+      <text x="30" y="306" font-size="16" class="w">높은 면</text>
+      <text x="204" y="328" font-size="16" class="m">낮은 면</text>
+      <circle cx="120" cy="266" r="7" fill="var(--beam)"/>
+      <circle cx="120" cy="336" r="7" fill="var(--beam)" opacity=".4"/>
+      <g stroke="var(--ink)" stroke-width="1.5"><line x1="9" y1="266" x2="9" y2="336"/><line x1="3" y1="266" x2="15" y2="266"/><line x1="3" y1="336" x2="15" y2="336"/></g>
+      <text x="2" y="256" font-size="15">높이 차 Δz</text>
+      <g transform="translate(244,56) rotate(30)">
+        <rect x="-26" y="-36" width="52" height="54" rx="6" fill="var(--body)"/>
+        <rect x="-14" y="18" width="28" height="18" rx="3" fill="var(--metal)"/>
+      </g>
+      <text x="290" y="52" font-size="16">카메라 (30° 비스듬히)</text>
+      <line x1="224" y1="86" x2="120" y2="266" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="6 5"/>
+      <line x1="224" y1="86" x2="120" y2="336" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="6 5" opacity=".5"/>
+      <path d="M120 206 A60 60 0 0 1 150 214" fill="none" stroke="var(--muted)" stroke-width="1.5"/>
+      <line x1="150" y1="216" x2="176" y2="234" stroke="var(--muted)" stroke-width="1"/>
+      <text x="180" y="242" font-size="15" class="m">θ = 30°</text>
+      <rect x="420" y="130" width="210" height="230" rx="12" fill="#14161c"/>
+      <text x="434" y="158" font-size="16" class="w">카메라가 본 사진</text>
+      <g stroke-linecap="round" fill="none">
+        <path d="M436 232 H520" stroke="#6aa8ff" stroke-width="9" opacity=".35"/><path d="M436 232 H520" stroke="#e8f1ff" stroke-width="3"/>
+        <path d="M520 302 H614" stroke="#6aa8ff" stroke-width="9" opacity=".35"/><path d="M520 302 H614" stroke="#e8f1ff" stroke-width="3"/>
+      </g>
+      <text x="438" y="218" font-size="14" class="w">높은 면</text>
+      <text x="560" y="328" font-size="14" class="w">낮은 면</text>
+      <g stroke="#ffd27a" stroke-width="1.5"><line x1="540" y1="232" x2="540" y2="302"/><line x1="534" y1="232" x2="546" y2="232"/><line x1="534" y1="302" x2="546" y2="302"/></g>
+      <text x="550" y="262" font-size="14" style="fill:#ffd27a">밀린 화소</text>
+      <text x="550" y="280" font-size="14" style="fill:#ffd27a">Δ화소</text>
+      <text x="20" y="398" font-size="15" class="m">레이저, 표면, 카메라가 삼각형을 이룬다. 각도를 알면 밀린 거리에서 높이가 나온다.</text>
+    </svg>
+    <div>
+      <div class="card soft" style="margin-bottom:14px">
+        <h3>높이로 바꾸는 식</h3>
+        <p style="font-size:20px"><b>Δz = Δ화소 × 화소 크기 ÷ (배율 × sin θ)</b></p>
+        <p class="small muted" style="margin-top:6px">우리 구성: 3 µm ÷ (0.19 × sin 30°)<br>= 화소 한 칸이 <b>높이 31.6 µm</b></p>
+      </div>
+      <div class="step"><span class="num">1</span><div><div class="t">선 모양 레이저를 수직으로 비춘다</div><div class="d">한 번에 한 줄의 높이를 본다.</div></div></div>
+      <div class="step"><span class="num">2</span><div><div class="t">카메라는 비스듬히 본다</div><div class="d">높이가 다르면 선이 사진 속에서 어긋난다.</div></div></div>
+      <div class="step"><span class="num">3</span><div><div class="t">어긋난 화소 수를 높이로 바꾼다</div><div class="d">각도와 배율은 교정으로 미리 구해 둔다.</div></div></div>
+    </div>
+  </div>
+  <div class="src">근거: docs/0_방법탐색/후보/M54.md (화소 3 µm, 배율 0.19, 레이저 수직 + 카메라 30°). 높이 환산값은 계산.</div>
+</section>
+
+<!-- 4 사진에서 높이 지도까지 -->
+<section class="slide" data-notes="<b>사진 한 장은 선 한 줄입니다.</b> 열마다 밝기의 중심을 찾으면 화소 한 칸보다 훨씬 잘게, 대략 10분의 1 칸까지 위치를 알 수 있습니다. 헤드를 20 µm씩 옮기며 이 과정을 반복하면 층 전체의 높이 지도가 됩니다. 아래 숫자는 지금 설계안의 값입니다. 허용 오차 0.2 mm를 가리려면 높이 오차를 약 20 µm 안으로 잡아야 합니다.">
+  <div class="kicker">① 원리</div>
+  <h2>사진 한 장은 선 한 줄, 모으면 층 전체의 높이 지도</h2>
+  <svg viewBox="0 0 1150 262" width="100%" role="img" aria-label="카메라 사진에서 밝기 중심을 찾고, 헤드를 옮기며 모아 높이 지도를 만드는 세 단계">
+    <rect x="0" y="0" width="330" height="204" rx="12" fill="#14161c"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="M22 128 H170" stroke="#6aa8ff" stroke-width="10" opacity=".35"/><path d="M22 128 H170" stroke="#e8f1ff" stroke-width="3"/>
+      <path d="M170 78 H308" stroke="#6aa8ff" stroke-width="10" opacity=".35"/><path d="M170 78 H308" stroke="#e8f1ff" stroke-width="3"/>
+    </g>
+    <line x1="240" y1="18" x2="240" y2="186" stroke="#ffd27a" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="248" y="176" font-size="14" style="fill:#ffd27a">한 열</text>
+    <text x="0" y="234" font-size="18" font-weight="700">① 사진 한 장에 선 한 줄</text>
+    <text x="0" y="256" font-size="15" class="m">단차가 있으면 선이 끊겨 보인다</text>
+    <path d="M350 102 H388 M378 92 l10 10 l-10 10" stroke="var(--muted)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="410" y="0" width="330" height="204" rx="12" fill="var(--card)" stroke="var(--line)"/>
+    <g fill="var(--bar)">
+      <rect x="440" y="158" width="26" height="22" rx="3"/><rect x="470" y="140" width="26" height="40" rx="3"/><rect x="500" y="100" width="26" height="80" rx="3"/>
+      <rect x="530" y="50" width="26" height="130" rx="3"/><rect x="560" y="34" width="26" height="146" rx="3"/><rect x="590" y="72" width="26" height="108" rx="3"/>
+      <rect x="620" y="122" width="26" height="58" rx="3"/><rect x="650" y="150" width="26" height="30" rx="3"/><rect x="680" y="164" width="26" height="16" rx="3"/>
+    </g>
+    <line x1="430" y1="180" x2="720" y2="180" stroke="var(--muted)"/>
+    <line x1="564" y1="14" x2="564" y2="190" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <text x="572" y="26" font-size="15" style="fill:var(--accent)" font-weight="700">밝기 중심</text>
+    <text x="436" y="198" font-size="13" class="m">화소 →</text>
+    <text x="410" y="234" font-size="18" font-weight="700">② 열마다 밝기 중심을 찾는다</text>
+    <text x="410" y="256" font-size="15" class="m">화소 한 칸의 약 1/10까지 읽는다</text>
+    <path d="M760 102 H798 M788 92 l10 10 l-10 10" stroke="var(--muted)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="hm">
+      <rect x="820" y="0" width="330" height="204" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <g transform="translate(834,12)">
+        <g fill="var(--r1)"><rect x="0" y="0" width="302" height="180" rx="4"/></g>
+        <g fill="var(--r2)"><rect x="34" y="26" width="236" height="130" rx="3"/></g>
+        <g fill="var(--r3)"><rect x="34" y="26" width="236" height="130" rx="3" opacity=".0"/><rect x="62" y="48" width="180" height="86" rx="3"/></g>
+        <g fill="var(--r4)"><rect x="92" y="68" width="76" height="46" rx="3"/></g>
+        <g fill="var(--r5)"><rect x="186" y="74" width="38" height="34" rx="3"/></g>
+        <g stroke="var(--card)" stroke-opacity=".55" stroke-width="1">
+          <line x1="0" y1="20" x2="302" y2="20"/><line x1="0" y1="40" x2="302" y2="40"/><line x1="0" y1="60" x2="302" y2="60"/><line x1="0" y1="80" x2="302" y2="80"/>
+          <line x1="0" y1="100" x2="302" y2="100"/><line x1="0" y1="120" x2="302" y2="120"/><line x1="0" y1="140" x2="302" y2="140"/><line x1="0" y1="160" x2="302" y2="160"/>
+        </g>
+      </g>
+    </g>
+    <text x="820" y="234" font-size="18" font-weight="700">③ 줄을 모으면 높이 지도</text>
+    <text x="820" y="256" font-size="15" class="m">헤드를 20 µm씩 옮기며 반복 (진할수록 높음)</text>
+  </svg>
+  <div class="grid g4" style="margin-top:16px">
+    <div class="tile"><div class="v">20 × 12.6 mm</div><div class="k">한 번에 보는 넓이 (시야)</div></div>
+    <div class="tile"><div class="v">16 µm</div><div class="k">화소 한 칸의 가로 폭</div></div>
+    <div class="tile"><div class="v">31.6 µm</div><div class="k">화소 한 칸의 높이</div></div>
+    <div class="tile"><div class="v">약 20 µm</div><div class="k">목표 높이 오차 (허용 오차 0.2 mm 판정용)</div></div>
+  </div>
+  <div class="src">근거: M54.md (OV9281 1280 × 800, 화소 3 µm, 배율 0.19, 스캔 간격 20 µm), docs/판정-규칙.md (T = 0.2 mm). 가상 데이터 단계의 설계값.</div>
+</section>
+
+<!-- 5 오차의 출처 -->
+<section class="slide" data-notes="<b>이 장이 기준으로 넘어가는 다리입니다.</b> 높이 오차를 만드는 원인을 레이저 쪽과 카메라 쪽으로 나눴습니다. 레이저는 선 자체의 품질을 정합니다. 스펙클이라는 얼룩 잡음, 선 두께, 재료 속으로 번지는 정도, 온도에 따른 선 위치 변화입니다. 카메라는 그 선을 얼마나 잘게, 흔들림 없이, 제때 찍느냐를 정합니다. 뒤의 선정 기준은 전부 이 여덟 가지에서 나옵니다.">
+  <div class="kicker">② 선정 기준의 출발점</div>
+  <h2>높이 오차는 선의 품질과 찍는 방식에서 생긴다</h2>
+  <div class="grid flex1" style="grid-template-columns:1fr 360px 1fr;align-items:center;gap:20px">
+    <div>
+      <div class="row" style="margin-bottom:8px"><span class="pill">레이저가 정하는 것</span></div>
+      <div class="step"><span class="num">1</span><div><div class="t">스펙클 (얼룩 잡음)</div><div class="d">레이저 빛이 거친 면에서 만드는 얼룩. 파장이 짧을수록 작다.</div></div></div>
+      <div class="step"><span class="num">2</span><div><div class="t">선 두께</div><div class="d">초점 거리와 광학이 정한다. 너무 굵어도, 너무 가늘어도 불리하다.</div></div></div>
+      <div class="step"><span class="num">3</span><div><div class="t">재료 속 번짐</div><div class="d">빛이 플라스틱 안으로 스며 실제 면보다 낮게 읽힌다.</div></div></div>
+      <div class="step"><span class="num">4</span><div><div class="t">선 위치의 흔들림</div><div class="d">온도가 변하면 빔 방향이 미세하게 틀어진다.</div></div></div>
+    </div>
+    <svg viewBox="0 0 360 330" width="100%" role="img" aria-label="이상적인 레이저 선과 실제 레이저 선의 비교">
+      <defs>
+        <filter id="spk" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 3.2 -1.1" result="a"/>
+          <feComposite in="SourceGraphic" in2="a" operator="in"/>
+        </filter>
+      </defs>
+      <rect x="0" y="0" width="360" height="330" rx="14" fill="#14161c"/>
+      <text x="18" y="32" font-size="16" class="w" font-weight="700">이상적인 선</text>
+      <rect x="18" y="62" width="324" height="5" rx="2.5" fill="#e8f1ff"/>
+      <text x="18" y="100" font-size="14" style="fill:#aeb6c5">가늘고, 고르고, 제자리에 있음</text>
+      <line x1="18" y1="128" x2="342" y2="128" stroke="#3a4050"/>
+      <text x="18" y="162" font-size="16" class="w" font-weight="700">실제 선 (확대)</text>
+      <rect x="18" y="196" width="324" height="44" rx="6" fill="#6aa8ff" opacity=".22"/>
+      <rect x="18" y="204" width="324" height="26" rx="4" fill="#cfe2ff" filter="url(#spk)"/>
+      <g font-size="15">
+        <text x="18" y="268" class="y">① 얼룩져서 중심이 흔들림</text>
+        <text x="18" y="290" class="y">② 두께가 있고 ③ 아래로 번짐</text>
+        <text x="18" y="312" class="y">④ 온도에 따라 위아래로 이동</text>
+      </g>
+    </svg>
+    <div>
+      <div class="row" style="margin-bottom:8px"><span class="pill">카메라가 정하는 것</span></div>
+      <div class="step"><span class="num">5</span><div><div class="t">화소 한 칸의 크기</div><div class="d">센서 화소와 렌즈 배율이 읽을 수 있는 최소 눈금을 정한다.</div></div></div>
+      <div class="step"><span class="num">6</span><div><div class="t">움직임 번짐</div><div class="d">헤드가 움직이는 동안 찍으므로 셔터 방식과 노출 시간이 중요하다.</div></div></div>
+      <div class="step"><span class="num">7</span><div><div class="t">촬영 시점</div><div class="d">사진마다 헤드 위치를 알아야 한다. 프린터와 박자를 맞춘다.</div></div></div>
+      <div class="step"><span class="num">8</span><div><div class="t">밝기의 단계와 감도</div><div class="d">어두운 재료에서도 선의 중심을 읽을 수 있어야 한다.</div></div></div>
+    </div>
+  </div>
+  <div class="src">근거: docs/레이저-조사/reports/노즐 장착 라인 레이저 선정.md (2026-11-03), docs/blueprints/B-optics/B4-camera.md, M54.md. 공통 요인(헤드 흔들림, 열)은 층마다 기준면을 다시 재서 보정.</div>
+</section>
+
+<!-- 6 레이저 기준 -->
+<section class="slide" data-notes="<b>레이저 기준은 여섯 가지입니다.</b> 위의 세 가지, 곧 파장과 선 두께와 팬각이 측정 품질을 직접 정하고, 아래 세 가지는 헤드에 달아 안전하게 쓰기 위한 조건입니다. 값은 지금 설계안, 곧 시야 20 mm와 거리 60~80 mm에 맞춘 것입니다. 파장과 선의 모양은 다음 두 장에서 그림으로 설명합니다.">
+  <div class="kicker">② 선정 기준 · 레이저</div>
+  <h2>레이저는 여섯 가지를 본다</h2>
+  <div class="grid g3 flex1" style="align-content:center;gap:14px">
+    <div class="card crit">
+      <svg viewBox="0 0 104 78" width="104" aria-hidden="true"><defs><linearGradient id="g-spec" x1="0" x2="1"><stop offset="0" stop-color="#6a3fd0"/><stop offset=".22" stop-color="#2a78d6"/><stop offset=".42" stop-color="#1baf7a"/><stop offset=".62" stop-color="#e8c21a"/><stop offset=".85" stop-color="#e34948"/></linearGradient></defs>
+        <rect x="6" y="34" width="92" height="18" rx="4" fill="url(#g-spec)"/><line x1="26" y1="26" x2="26" y2="60" stroke="var(--ink)" stroke-width="2.5"/><text x="26" y="20" font-size="15" font-weight="700" text-anchor="middle">450</text></svg>
+      <div><h3>파장</h3><div class="val">450 nm (교체 후보 405 nm)</div><p>짧을수록 스펙클과 번짐이 줄고, 450 nm는 눈으로 보며 맞출 수 있다.</p></div>
+    </div>
+    <div class="card crit">
+      <svg viewBox="0 0 104 78" width="104" aria-hidden="true"><path d="M6 16 Q52 36 98 16 V62 Q52 42 6 62 Z" fill="var(--beam)" opacity=".22"/><path d="M6 16 Q52 36 98 16 M6 62 Q52 42 98 62" fill="none" stroke="var(--beam)" stroke-width="2.5"/><line x1="52" y1="28" x2="52" y2="50" stroke="var(--ink)" stroke-width="2"/><line x1="46" y1="28" x2="58" y2="28" stroke="var(--ink)" stroke-width="2"/><line x1="46" y1="50" x2="58" y2="50" stroke="var(--ink)" stroke-width="2"/></svg>
+      <div><h3>선 두께와 초점</h3><div class="val">초점에서 60~80 µm, 거리 60~80 mm</div><p>사진에서 화소 3~7칸 폭이어야 중심을 잘 읽는다.</p></div>
+    </div>
+    <div class="card crit">
+      <svg viewBox="0 0 104 78" width="104" aria-hidden="true"><rect x="44" y="2" width="16" height="14" rx="3" fill="var(--body)"/><polygon points="52,16 14,70 90,70" fill="var(--beam)" opacity=".2"/><path d="M52 16 L14 70 M52 16 L90 70" stroke="var(--beam)" stroke-width="2" fill="none"/><line x1="14" y1="70" x2="90" y2="70" stroke="var(--beam)" stroke-width="4"/><text x="52" y="56" font-size="14" font-weight="700" text-anchor="middle">30°</text></svg>
+      <div><h3>팬각 (선이 퍼지는 각도)</h3><div class="val">약 30°</div><p>70 mm 거리에서 시야 20 mm를 덮고 끝까지 밝다.</p></div>
+    </div>
+    <div class="card crit">
+      <svg viewBox="0 0 104 78" width="104" aria-hidden="true"><path d="M8 40 Q52 6 96 40 Q52 74 8 40 Z" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="52" cy="40" r="11" fill="var(--beam)"/><circle cx="86" cy="62" r="12" fill="var(--ok)"/><path d="M80 62 l4 4 l8 -9" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h3>출력과 안전 등급</h3><div class="val">1 mW 이하, Class 2</div><p>신호는 계산상 충분하다. 등급은 제조사의 분류 서류로 확인한다.</p></div>
+    </div>
+    <div class="card crit">
+      <svg viewBox="0 0 104 78" width="104" aria-hidden="true"><line x1="8" y1="28" x2="96" y2="28" stroke="var(--beam)" stroke-width="4" stroke-linecap="round"/><path d="M8 56 Q52 40 96 56" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/></svg>
+      <div><h3>선의 곧기와 안정성</h3><div class="val">직선도와 온도 사양이 있는 제품</div><p>온도가 1 °C 변하면 선이 수 µm 움직일 수 있다.</p></div>
+    </div>
+    <div class="card crit">
+      <svg viewBox="0 0 104 78" width="104" aria-hidden="true"><path d="M16 39 C2 39 2 64 22 66" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/><rect x="16" y="26" width="62" height="26" rx="6" fill="var(--body)"/><rect x="78" y="30" width="12" height="18" rx="3" fill="var(--metal)"/></svg>
+      <div><h3>장착과 제어</h3><div class="val">20 g 이하, 50 °C, 켜고 끄는 입력</div><p>움직이는 헤드에 실리고 뜨거운 노즐 옆에 놓인다.</p></div>
+    </div>
+  </div>
+  <div class="src">근거: docs/레이저-조사/reports/노즐 장착 라인 레이저 후보 전수.md의 판정 기준 (405·450 nm 우선, 1 mW 이하 또는 Class 2, 팬각 17~33°, 초점 50~100 mm, 20 g 이하, 45~50 °C). 온도 영향은 제조사 사양으로 계산한 값.</div>
+</section>
+
+<!-- 7 파장 -->
+<section class="slide" data-notes="<b>파장부터 봅니다.</b> 스펙클이 만드는 오차의 이론 하한은 파장에 비례합니다. 그래서 빨강보다 파랑이 약 1.4배 유리합니다. 405 nm는 조금 더 유리하지만 눈에 잘 보이지 않고, 흰 PLA에서 형광이 생길 수 있고, 필터가 꼭 필요합니다. 그 이득은 11 %뿐이라 다루기 쉬운 450 nm를 기준안으로 잡았습니다. 솔직히 말씀드리면 같은 PLA에서 파장을 직접 비교한 논문은 찾지 못했습니다. 그래서 같은 제품군의 405 nm를 교체 후보로 남겼습니다.">
+  <div class="kicker">② 선정 기준 · 레이저 · 파장</div>
+  <h2>파장: 짧을수록 유리하지만, 다루기는 450 nm가 쉽다</h2>
+  <div class="grid flex1" style="grid-template-columns:1.5fr 1fr;gap:22px;align-items:start">
+    <div>
+      <svg viewBox="0 0 660 86" width="100%" role="img" aria-label="가시광 스펙트럼 위의 후보 파장 405, 450, 520, 650 nm">
+        <defs><linearGradient id="g-spec2" x1="0" x2="1"><stop offset="0" stop-color="#6a3fd0"/><stop offset=".22" stop-color="#2a78d6"/><stop offset=".42" stop-color="#1baf7a"/><stop offset=".62" stop-color="#e8c21a"/><stop offset=".85" stop-color="#e34948"/></linearGradient></defs>
+        <rect x="20" y="42" width="620" height="22" rx="6" fill="url(#g-spec2)"/>
+        <g font-size="16" font-weight="700" text-anchor="middle">
+          <line x1="68" y1="34" x2="68" y2="72" stroke="var(--ink)" stroke-width="2"/><text x="68" y="24">405</text>
+          <line x1="156" y1="28" x2="156" y2="76" stroke="var(--ink)" stroke-width="3.5"/><text x="156" y="20" font-size="19">450 nm</text>
+          <line x1="291" y1="34" x2="291" y2="72" stroke="var(--ink)" stroke-width="2"/><text x="291" y="24">520</text>
+          <line x1="543" y1="34" x2="543" y2="72" stroke="var(--ink)" stroke-width="2"/><text x="543" y="24">650</text>
+        </g>
+      </svg>
+      <table style="margin-top:6px">
+        <tr><th></th><th>405 nm 보라</th><th>450 nm 파랑</th><th>520 nm 초록</th><th>650 nm 빨강</th></tr>
+        <tr><th>스펙클 (450 = 1)</th><td>0.90</td><td><b>1.00</b></td><td>1.16</td><td>1.44</td></tr>
+        <tr><th>눈으로 맞추기</th><td>잘 안 보임</td><td><b>보임</b></td><td>보임</td><td>보임</td></tr>
+        <tr><th>걸리는 점</th><td>흰 PLA 형광 우려, 필터가 사실상 필수</td><td><b>FDM 측정 사례를 찾지 못함</b></td><td>파란색보다 스펙클이 큼</td><td>스펙클이 가장 크고 재료 속으로 더 번짐</td></tr>
+        <tr><th>쓰인 곳</th><td>FDM 연구용 산업 센서</td><td><b>산업용 센서 일부</b></td><td>산업용 센서 일부</td><td>저가 자작 장비</td></tr>
+        <tr><th>판단</th><td><span class="tag acc">교체 후보</span></td><td><span class="tag ok">기준안</span></td><td><span class="tag warn">시험용</span></td><td><span class="tag warn">비상 대안</span></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>스펙클이 만드는 높이 오차의 이론 하한</h3>
+      <p class="small muted" style="margin-bottom:4px">단위 µm, 조리개 f/4일 때의 계산값</p>
+      <svg viewBox="0 0 400 268" width="100%" role="img" aria-label="파장별 스펙클 이론 하한 막대 그래프: 405 nm 6.4, 450 nm 7.2, 520 nm 8.3, 650 nm 10.3 마이크로미터">
+        <line x1="30" y1="226" x2="386" y2="226" stroke="var(--muted)"/>
+        <path d="M54 226 V114 Q54 110 58 110 H106 Q110 110 110 114 V226 Z" fill="var(--bar)"><title>405 nm: 6.4 µm</title></path>
+        <path d="M142 226 V101 Q142 97 146 97 H194 Q198 97 198 101 V226 Z" fill="var(--s1)"><title>450 nm: 7.2 µm</title></path>
+        <path d="M230 226 V81 Q230 77 234 77 H282 Q286 77 286 81 V226 Z" fill="var(--bar)"><title>520 nm: 8.3 µm</title></path>
+        <path d="M318 226 V44 Q318 40 322 40 H370 Q374 40 374 44 V226 Z" fill="var(--bar)"><title>650 nm: 10.3 µm</title></path>
+        <g font-size="18" font-weight="700" text-anchor="middle"><text x="82" y="102">6.4</text><text x="170" y="89">7.2</text><text x="258" y="69">8.3</text><text x="346" y="32">10.3</text></g>
+        <g font-size="16" text-anchor="middle" class="m"><text x="82" y="250" class="m">405</text><text x="170" y="250" font-weight="700">450</text><text x="258" y="250" class="m">520</text><text x="346" y="250" class="m">650 nm</text></g>
+      </svg>
+      <p class="small muted">조리개를 f/8로 조이면 2배가 된다. 실제 값은 이론보다 클 수 있다(금속 면 실측은 2.5~4배).</p>
+    </div>
+  </div>
+  <div class="src">근거: 스펙클 식 λ ÷ (2π · sin u · sin θ), Häusler·Willomitzer (arXiv 2112.05113), M54 형상(sin u = 0.02, θ = 30°)으로 계산. 사례: Lafirenza 2023, Rana 2025 (405 nm), Faes 2014 (650 nm). 금속 실측: Csencsics 2022. 같은 PLA에서 파장을 비교한 논문은 찾지 못함.</div>
+</section>
+
+<!-- 8 선 두께와 팬각 -->
+<section class="slide" data-notes="<b>선의 모양입니다.</b> 왼쪽은 팬각입니다. 레이저를 70 mm 높이에 두면 30도짜리는 선 길이가 37.5 mm라 카메라 시야 20 mm를 넉넉히 덮고 끝도 밝습니다. 20도짜리는 끝이 어두워집니다. 오른쪽은 선 두께입니다. 직관과 달리 가장 가는 선이 가장 좋지 않습니다. 허리가 30 µm인 선은 초점을 조금만 벗어나도 빠르게 굵어져서, 4~5 mm 밖에서는 셋 중 가장 굵습니다. 60~80 µm 허리는 8 mm 범위 전체에서 읽기 좋은 폭을 유지합니다.">
+  <div class="kicker">② 선정 기준 · 레이저 · 선의 모양</div>
+  <h2>선은 가늘수록 좋은 것이 아니다: 허리 60~80 µm, 팬각 30°</h2>
+  <div class="grid g2 flex1" style="gap:20px;align-items:start">
+    <div class="card">
+      <h3>팬각: 선이 시야를 넉넉히 덮어야 한다</h3>
+      <svg viewBox="0 0 520 318" width="100%" role="img" aria-label="레이저를 70 mm 거리에 둘 때 팬각 30도와 20도의 선 길이와 카메라 시야 비교">
+        <rect x="246" y="6" width="28" height="30" rx="5" fill="var(--body)" stroke="var(--beam)" stroke-width="2"/>
+        <polygon points="260,36 196,274 324,274" fill="var(--beam)" opacity=".16"/>
+        <path d="M260 36 L196 274 M260 36 L324 274" stroke="var(--beam)" stroke-width="2" fill="none"/>
+        <path d="M260 36 L218 274 M260 36 L302 274" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="6 5" fill="none"/>
+        <line x1="196" y1="274" x2="324" y2="274" stroke="var(--beam)" stroke-width="5"/>
+        <g stroke="var(--ink)" stroke-width="1.5"><line x1="226" y1="292" x2="294" y2="292"/><line x1="226" y1="286" x2="226" y2="298"/><line x1="294" y1="286" x2="294" y2="298"/></g>
+        <text x="260" y="312" font-size="15" text-anchor="middle">카메라 시야 20 mm</text>
+        <g stroke="var(--muted)" stroke-width="1.2"><line x1="150" y1="36" x2="150" y2="274"/><line x1="144" y1="36" x2="156" y2="36"/><line x1="144" y1="274" x2="156" y2="274"/></g>
+        <text x="140" y="160" font-size="15" text-anchor="end" class="m">거리 70 mm</text>
+        <text x="340" y="150" font-size="16" font-weight="700">30°: 선 길이 37.5 mm</text>
+        <text x="340" y="172" font-size="15" class="m">시야 끝 밝기 약 0.8</text>
+        <text x="340" y="214" font-size="16" font-weight="700" class="m">20° (점선): 24.7 mm</text>
+        <text x="340" y="236" font-size="15" class="m">시야 끝 밝기 약 0.6</text>
+      </svg>
+      <p class="small muted">가운데가 밝고 끝이 어두운 선(가우시안) 기준. 밝기는 중앙 = 1.</p>
+    </div>
+    <div class="card">
+      <h3>선 두께: 초점을 벗어날 때 얼마나 굵어지나</h3>
+      <div class="legend" style="margin:2px 0 0"><span><svg width="26" height="10" style="display:inline"><line x1="0" y1="5" x2="26" y2="5" stroke="var(--s2)" stroke-width="3"/></svg> 허리 30 µm</span><span><svg width="26" height="10" style="display:inline"><line x1="0" y1="5" x2="26" y2="5" stroke="var(--s1)" stroke-width="3"/></svg> 60 µm</span><span><svg width="26" height="10" style="display:inline"><line x1="0" y1="5" x2="26" y2="5" stroke="var(--s3)" stroke-width="3"/></svg> 80 µm</span></div>
+      <svg viewBox="0 0 520 318" width="100%" role="img" aria-label="초점에서 벗어난 거리에 따른 선 두께 그래프. 허리 30, 60, 80 마이크로미터 세 가지">
+        <rect x="70" y="111.9" width="400" height="90.5" fill="var(--ok-soft)"/>
+        <text x="464" y="196" font-size="14" text-anchor="end" style="fill:var(--ok)" font-weight="700">읽기 좋은 폭 (화소 3~7칸)</text>
+        <g stroke="var(--line)"><line x1="70" y1="212.5" x2="470" y2="212.5"/><line x1="70" y1="155" x2="470" y2="155"/><line x1="70" y1="97.5" x2="470" y2="97.5"/><line x1="70" y1="40" x2="470" y2="40"/></g>
+        <line x1="70" y1="270" x2="470" y2="270" stroke="var(--muted)"/>
+        <g font-size="14" class="m" text-anchor="end"><text x="62" y="275" class="m">0</text><text x="62" y="217" class="m">40</text><text x="62" y="160" class="m">80</text><text x="62" y="102" class="m">120</text><text x="62" y="45" class="m">160</text></g>
+        <g font-size="14" class="m" text-anchor="middle"><text x="70" y="290" class="m">0</text><text x="170" y="290" class="m">2</text><text x="270" y="290" class="m">4</text><text x="370" y="290" class="m">6</text><text x="470" y="290" class="m">8</text></g>
+        <text x="270" y="312" font-size="15" text-anchor="middle" class="m">초점에서 벗어난 거리 (mm)</text>
+        <text x="16" y="28" font-size="15" class="m">선 두께 (µm)</text>
+        <polyline fill="none" stroke="var(--s3)" stroke-width="3" stroke-linejoin="round" points="70.0,155.0 95.0,154.9 120.0,154.5 145.0,154.0 170.0,153.2 195.0,152.2 220.0,150.9 245.0,149.5 270.0,147.8 295.0,146.0 320.0,144.0 345.0,141.8 370.0,139.5 395.0,136.9 420.0,134.3 445.0,131.5 470.0,128.5"><title>허리 80 µm: 0 mm 80, 4 mm 85, 8 mm 98 µm</title></polyline>
+        <polyline fill="none" stroke="var(--s1)" stroke-width="3" stroke-linejoin="round" points="70.0,183.8 95.0,183.5 120.0,182.7 145.0,181.3 170.0,179.5 195.0,177.2 220.0,174.4 245.0,171.3 270.0,167.8 295.0,163.9 320.0,159.8 345.0,155.4 370.0,150.7 395.0,145.9 420.0,140.9 445.0,135.7 470.0,130.4"><title>허리 60 µm: 0 mm 60, 4 mm 71, 8 mm 97 µm</title></polyline>
+        <polyline fill="none" stroke="var(--s2)" stroke-width="3" stroke-linejoin="round" points="70.0,226.9 82.5,226.3 95.0,224.7 107.5,222.2 120.0,218.9 132.5,214.9 145.0,210.4 157.5,205.4 170.0,200.2 182.5,194.7 195.0,188.9 207.5,183.1 220.0,177.0 232.5,170.9 245.0,164.7 257.5,158.4 270.0,152.0 282.5,145.6 295.0,139.1 307.5,132.6 320.0,126.1 332.5,119.6 345.0,113.0 357.5,106.4 370.0,99.7 382.5,93.1 395.0,86.4 407.5,79.7 420.0,73.0 432.5,66.3 445.0,59.6 457.5,52.9 470.0,46.2"><title>허리 30 µm: 0 mm 30, 4 mm 82, 8 mm 156 µm</title></polyline>
+        <g font-size="15" font-weight="700"><text x="78" y="147">80 µm</text><text x="78" y="176">60 µm</text><text x="78" y="248">허리 30 µm</text><text x="384" y="62">156 µm</text></g>
+      </svg>
+      <p class="small muted">허리 30 µm 선은 초점에서 화소 2칸보다 가늘고, 4~5 mm만 벗어나도 셋 중 가장 굵다.</p>
+    </div>
+  </div>
+  <div class="src">근거: 선 길이 = 2 × 거리 × tan(팬각 ÷ 2). 선 두께는 가우시안 빔 식으로 계산(450 nm, 밝기가 약 13.5 %로 떨어지는 폭 기준). 시야 끝 밝기는 후보 전수 보고서의 계산값. 화소 한 칸 = 15.8 µm.</div>
+</section>
+
+<!-- 9 레이저 후보 -->
+<section class="slide" data-notes="<b>후보 조사 결과입니다.</b> 제조사와 판매처 여섯 갈래에서 823개 품목을 조사했는데, 기준을 전부 채운 제품은 하나도 없었습니다. 조건부 82개는 사양상 가능성이 있어서 문의나 시험으로 확인할 대상입니다. 표는 그중 대표 여섯 개입니다. 기술 사양이 가장 좋은 MVpico는 가격과 등급 서류를 아직 모르고, 값이 확인된 제품들은 파장이나 선 두께 보증이 부족합니다. 그래서 하나를 고르기보다 순서를 정하는 것이 답이었습니다.">
+  <div class="kicker">③ 후보 · 레이저</div>
+  <h2>레이저 823개를 조사했지만, 기준을 모두 채운 제품은 없었다</h2>
+  <svg viewBox="0 0 1150 76" width="100%" role="img" aria-label="조사한 823개 중 적합 0, 조건부 82, 미판정 16, 부적합 725">
+    <rect x="0" y="22" width="113" height="24" rx="4" fill="var(--warn)"><title>조건부 82</title></rect>
+    <rect x="115" y="22" width="20" height="24" rx="4" fill="none" stroke="var(--muted)" stroke-width="2"><title>미판정 16</title></rect>
+    <rect x="137" y="22" width="1013" height="24" rx="4" fill="var(--line)"><title>부적합 725</title></rect>
+    <g font-size="17" font-weight="700"><text x="0" y="14">적합 0</text><text x="0" y="68">조건부 82</text><text x="150" y="68">미판정 16</text><text x="600" y="68">부적합 725</text></g>
+    <text x="1150" y="14" font-size="15" text-anchor="end" class="m">조건부 = 사양상 가능성이 있어 문의나 시험으로 확인할 대상</text>
+  </svg>
+  <table class="mx" style="margin-top:6px">
+    <tr><th>대표 후보</th><th>파장</th><th>출력 · 등급</th><th>선 두께 · 초점</th><th>무게 · 온도</th><th>도착 가격 · 구입</th><th>판단</th></tr>
+    <tr class="pick"><td>FLEXPOINT MVpico<br><span class="sub">LASER COMPONENTS</span></td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW 주문 가능, 등급 서류 미공개</td><td><span class="mk ok">●</span>70 mm에서 약 81&nbsp;µm, 초점 조정</td><td><span class="mk ok">●</span>약 10&nbsp;g, 50&nbsp;°C</td><td><span class="mk unk">?</span>미상, 해외 견적</td><td><span class="tag ok">본 측정용 1순위</span></td></tr>
+    <tr><td>FLEXPOINT FP-L</td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW 미만 표기, 등급 미상</td><td><span class="mk warn">▲</span>100&nbsp;mm 안쪽 자료 없음, 초점 고정</td><td><span class="mk ok">●</span>약 16&nbsp;g, 50&nbsp;°C</td><td><span class="mk unk">?</span>미상, 해외 견적</td><td><span class="tag acc">예산용 예비</span></td></tr>
+    <tr><td>Edmund #19-463 + #37-092</td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW, 결합 뒤 등급 미상</td><td><span class="mk bad">✕</span>선 두께 자료 없음, 결합 미확인</td><td><span class="mk warn">▲</span>무게 미상, 50&nbsp;°C</td><td><span class="mk warn">▲</span>약 66만~71만 원, 국내 재고</td><td><span class="tag acc">견적이 막힐 때</span></td></tr>
+    <tr class="pick"><td>Quarton VLM-520-56</td><td><span class="mk warn">▲</span>520&nbsp;nm 초록</td><td><span class="mk ok">●</span>Class 1M, 제조사 문서</td><td><span class="mk warn">▲</span>보증은 1&nbsp;mm 미만뿐, 초점 100&nbsp;mm</td><td><span class="mk ok">●</span>17&nbsp;g, 60&nbsp;°C</td><td><span class="mk ok">●</span>약 14만~19만 원, 국내 재고</td><td><span class="tag ok">지금 살 시험용</span></td></tr>
+    <tr><td>Picotronic LH650</td><td><span class="mk bad">✕</span>650&nbsp;nm 빨강</td><td><span class="mk ok">●</span>4&nbsp;mW, Class 2 표기</td><td><span class="mk ok">●</span>100 mm에서 100&nbsp;µm 미만</td><td><span class="mk ok">●</span>10&nbsp;g, 60&nbsp;°C</td><td><span class="mk warn">▲</span>약 42만 원, 독일 직구</td><td><span class="tag warn">마지막 대안</span></td></tr>
+    <tr><td>이름 없는 450&nbsp;nm 모듈</td><td><span class="mk ok">●</span>450&nbsp;nm 표기</td><td><span class="mk bad">✕</span>등급과 문서 없음</td><td><span class="mk bad">✕</span>자료 없음</td><td><span class="mk unk">?</span>미상</td><td><span class="mk ok">●</span>약 3만~7만 원, 국내</td><td><span class="tag bad">제외</span></td></tr>
+  </table>
+  <div class="legend" style="margin-top:8px"><span><span class="mk ok">●</span>충족</span><span><span class="mk warn">▲</span>일부 충족 또는 확인 필요</span><span><span class="mk bad">✕</span>미충족</span><span><span class="mk unk">?</span>자료 없음</span></div>
+  <div class="src">근거: docs/레이저-조사/레이저 후보 전수 조사.html (2026-11-04, 823행). 사양은 제조사 표기, 가격과 재고는 11-04 관측값, 도착 가격은 환율과 배송을 가정한 계산. MVpico의 선 두께와 무게는 데이터시트 곡선과 치수로 계산.</div>
+</section>
+
+<!-- 10 레이저 추천 -->
+<section class="slide" data-notes="<b>레이저 제안입니다.</b> 본 측정용 1순위는 LASER COMPONENTS의 FLEXPOINT MVpico 450 nm 1 mW 30도입니다. 3D 삼각측량용으로 나온 제품이라 직선도와 온도 안정성이 사양표에 있습니다. 다만 가격과 등급 서류는 견적을 받아야 알 수 있습니다. 그 사이에 Quarton 녹색 모듈을 하나 사서 프린터 연동과 촬영 절차를 먼저 확인하자는 것이 제안입니다. 이 모듈로는 20 µm 정확도를 증명할 수 없다는 점은 분명히 해 둡니다. 구매 전에는 학교 안전 담당 확인이 필요합니다.">
+  <div class="kicker">④ 추천 · 레이저</div>
+  <h2>레이저 제안: 본 측정은 MVpico 450 nm, 먼저 사는 것은 Quarton 520 nm</h2>
+  <div class="grid g2" style="gap:16px">
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">본 측정용 1순위</span><h3 style="margin:0">FLEXPOINT MVpico 450 nm · 1 mW · 30°</h3></div>
+      <svg viewBox="0 0 520 96" width="100%" role="img" aria-label="MVpico 모듈과 100원 동전의 실제 크기 비교">
+        <circle cx="46" cy="48" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="45" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="62" font-size="13" text-anchor="middle" class="m">24 mm</text>
+        <rect x="120" y="32" width="150" height="32" rx="5" fill="var(--body)"/><rect x="262" y="35" width="10" height="26" rx="2" fill="var(--beam)"/>
+        <path d="M120 48 C100 48 104 76 118 80" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+        <text x="290" y="44" font-size="16" font-weight="700">지름 10 × 길이 47 mm</text><text x="290" y="66" font-size="15" class="m">약 10 g (치수로 계산한 상한)</text>
+      </svg>
+      <ul>
+        <li>고른 밝기의 선, <b>직선도 ±0.1 %</b>, 온도에 따른 방향 변화 <b>10 µrad/K 이하</b></li>
+        <li>초점을 조정할 수 있어 거리 60~80 mm에 맞출 수 있다</li>
+        <li><b>남은 확인:</b> 가격, 등급 서류, 단품 판매 여부</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">지금 살 시험용</span><h3 style="margin:0">Quarton VLM-520-56 LPO-D30-F10</h3></div>
+      <svg viewBox="0 0 520 96" width="100%" role="img" aria-label="Quarton 모듈과 100원 동전의 실제 크기 비교">
+        <circle cx="46" cy="48" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="45" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="62" font-size="13" text-anchor="middle" class="m">24 mm</text>
+        <rect x="120" y="32" width="128" height="32" rx="5" fill="var(--body)"/><rect x="240" y="35" width="10" height="26" rx="2" fill="#1baf7a"/>
+        <path d="M120 48 C100 48 104 76 118 80" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/>
+        <text x="290" y="44" font-size="16" font-weight="700">지름 10 × 길이 40 mm</text><text x="290" y="66" font-size="15" class="m">17 g, 녹색 523 nm, 팬각 30°</text>
+      </svg>
+      <ul>
+        <li><b>약 14만~19만 원</b>, 국내 재고, Class 1M 문서 있음</li>
+        <li><b>맡을 일:</b> 프린터 연동, 노출, 선 추출, 교정 절차 확인</li>
+        <li><b>한계:</b> 선 두께 보증이 약하고 초점이 100 mm 고정. 20 µm 정확도는 증명하지 못한다</li>
+      </ul>
+    </div>
+  </div>
+  <svg viewBox="0 0 1150 118" width="100%" style="margin-top:14px" role="img" aria-label="구매 순서: 견적 요청, 한도 안이면 MVpico 구매, 막히면 Edmund 조합, 그래도 막히면 Picotronic LH650">
+    <g font-size="17" font-weight="700">
+      <rect x="0" y="8" width="262" height="98" rx="12" fill="var(--accent-soft)"/><text x="16" y="38">① 견적과 등급 서류 요청</text>
+      <rect x="296" y="8" width="262" height="98" rx="12" fill="var(--ok-soft)"/><text x="312" y="38">② 한도 안이면 MVpico 구매</text>
+      <rect x="592" y="8" width="262" height="98" rx="12" fill="var(--warn-soft)"/><text x="608" y="38">③ 막히면 Edmund 조합</text>
+      <rect x="888" y="8" width="262" height="98" rx="12" fill="var(--warn-soft)"/><text x="904" y="38">④ 그래도 막히면 LH650</text>
+    </g>
+    <g font-size="15">
+      <text x="16" y="64" class="m">LASER COMPONENTS, 비용 0원</text><text x="16" y="86" class="m">같은 주에 시험용 구매</text>
+      <text x="312" y="64" class="m">레이저와 필터 한도</text><text x="312" y="86" class="m">약 53만~57만 원 (계산)</text>
+      <text x="608" y="64" class="m">450 nm 1 mW, 국내 재고</text><text x="608" y="86" class="m">약 66만~71만 원, 한도 초과</text>
+      <text x="904" y="64" class="m">650 nm 빨강, 약 42만 원</text><text x="904" y="86" class="m">0.2 mm 판정만 먼저</text>
+    </g>
+    <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M268 57 H290 M283 50 l7 7 l-7 7"/><path d="M564 57 H586 M579 50 l7 7 l-7 7"/><path d="M860 57 H882 M875 50 l7 7 l-7 7"/></g>
+  </svg>
+  <div class="card warn" style="margin-top:12px;padding:10px 16px"><p><b>구매 전 확인:</b> 학교 안전 담당과 먼저 상의한다. 한국 레이저 규정 원문은 아직 확인하지 못했고, 제조사 매뉴얼은 빔 출구 100 mm 안쪽에 눈이 닿지 않게 하라고 요구한다.</p></div>
+  <div class="src">근거: FLEXPOINT MVpico 데이터시트(2025), Quarton VLM-520-56 매뉴얼, 후보 전수 보고서(2026-11-04). 가격은 11-04 관측값과 계산. 구매 전 학교 안전 담당 확인 필요: 한국 레이저 규정 원문은 아직 확인하지 못함.</div>
+</section>
+
+
+
+<!-- 11 카메라 기준 -->
+<section class="slide" data-notes="<b>카메라 기준 네 가지입니다.</b> 첫째, 글로벌 셔터입니다. 헤드가 움직이는 동안 찍기 때문에 모든 화소를 같은 순간에 찍어야 모양이 일그러지지 않습니다. 둘째, 흑백 센서입니다. 컬러 센서는 파란빛을 받는 화소가 네 칸 중 한 칸뿐입니다. 셋째, 외부 트리거입니다. 프린터가 보내는 신호에 맞춰 찍어야 사진마다 헤드 위치를 알 수 있습니다. 넷째, 헤드에 실리니 작고 가벼워야 하고 노즐 옆의 열을 견뎌야 합니다.">
+  <div class="kicker">② 선정 기준 · 카메라</div>
+  <h2>카메라는 움직이며 찍어도 모양이 일그러지지 않아야 한다</h2>
+  <div class="grid g4 flex1" style="align-content:center;gap:14px">
+    <div class="card">
+      <svg viewBox="0 0 250 150" width="100%" role="img" aria-label="롤링 셔터는 움직이는 물체가 기울어져 찍히고 글로벌 셔터는 그대로 찍힌다">
+        <rect x="6" y="6" width="114" height="104" rx="8" fill="#14161c"/><rect x="130" y="6" width="114" height="104" rx="8" fill="#14161c"/>
+        <polygon points="50,28 98,28 76,90 28,90" fill="#6aa8ff"/>
+        <rect x="163" y="28" width="48" height="62" fill="#6aa8ff"/>
+        <g stroke="#aeb6c5" stroke-width="1"><line x1="12" y1="43" x2="114" y2="43"/><line x1="12" y1="59" x2="114" y2="59"/><line x1="12" y1="75" x2="114" y2="75"/></g>
+        <text x="63" y="134" font-size="15" text-anchor="middle">롤링 셔터</text><text x="187" y="134" font-size="15" text-anchor="middle" font-weight="700">글로벌 셔터</text>
+      </svg>
+      <h3 style="margin-top:8px">글로벌 셔터 <span class="tag ok">필수</span></h3>
+      <p>모든 화소를 같은 순간에 찍는다. 줄마다 따로 찍는 롤링 셔터는 움직이는 장면이 기울어진다.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 250 150" width="100%" role="img" aria-label="컬러 센서는 파란 화소가 네 칸 중 한 칸이고 흑백 센서는 모든 칸이 빛을 받는다">
+        <g transform="translate(16,10)">
+          <g fill="#6aa8ff"><rect x="0" y="0" width="22" height="22"/><rect x="48" y="0" width="22" height="22"/><rect x="0" y="48" width="22" height="22"/><rect x="48" y="48" width="22" height="22"/></g>
+          <g fill="#1baf7a" opacity=".28"><rect x="24" y="0" width="22" height="22"/><rect x="72" y="0" width="22" height="22"/><rect x="0" y="24" width="22" height="22"/><rect x="48" y="24" width="22" height="22"/><rect x="24" y="48" width="22" height="22"/><rect x="72" y="48" width="22" height="22"/><rect x="0" y="72" width="22" height="22"/><rect x="48" y="72" width="22" height="22"/></g>
+          <g fill="#e34948" opacity=".22"><rect x="24" y="24" width="22" height="22"/><rect x="72" y="24" width="22" height="22"/><rect x="24" y="72" width="22" height="22"/><rect x="72" y="72" width="22" height="22"/></g>
+        </g>
+        <g transform="translate(140,10)" fill="#6aa8ff">
+          <rect x="0" y="0" width="22" height="22"/><rect x="24" y="0" width="22" height="22"/><rect x="48" y="0" width="22" height="22"/><rect x="72" y="0" width="22" height="22"/>
+          <rect x="0" y="24" width="22" height="22"/><rect x="24" y="24" width="22" height="22"/><rect x="48" y="24" width="22" height="22"/><rect x="72" y="24" width="22" height="22"/>
+          <rect x="0" y="48" width="22" height="22"/><rect x="24" y="48" width="22" height="22"/><rect x="48" y="48" width="22" height="22"/><rect x="72" y="48" width="22" height="22"/>
+          <rect x="0" y="72" width="22" height="22"/><rect x="24" y="72" width="22" height="22"/><rect x="48" y="72" width="22" height="22"/><rect x="72" y="72" width="22" height="22"/>
+        </g>
+        <text x="63" y="134" font-size="15" text-anchor="middle">컬러: 4칸 중 1칸</text><text x="187" y="134" font-size="15" text-anchor="middle" font-weight="700">흑백: 모든 칸</text>
+      </svg>
+      <h3 style="margin-top:8px">흑백 센서 <span class="tag ok">필수</span></h3>
+      <p>컬러 센서는 파란 레이저를 받는 화소가 4칸 중 1칸뿐이라 해상도와 감도가 떨어진다.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 250 150" width="100%" role="img" aria-label="프린터가 보내는 펄스마다 사진을 한 장씩 찍는 시간 그림">
+        <text x="6" y="18" font-size="14" class="m">프린터 신호 (20 µm마다)</text>
+        <path d="M6 58 H34 V32 H42 V58 H88 V32 H96 V58 H142 V32 H150 V58 H196 V32 H204 V58 H244" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+        <g stroke="var(--muted)" stroke-dasharray="4 4"><line x1="38" y1="60" x2="38" y2="88"/><line x1="92" y1="60" x2="92" y2="88"/><line x1="146" y1="60" x2="146" y2="88"/><line x1="200" y1="60" x2="200" y2="88"/></g>
+        <g fill="#14161c"><rect x="20" y="90" width="36" height="26" rx="4"/><rect x="74" y="90" width="36" height="26" rx="4"/><rect x="128" y="90" width="36" height="26" rx="4"/><rect x="182" y="90" width="36" height="26" rx="4"/></g>
+        <g stroke="#e8f1ff" stroke-width="2"><line x1="25" y1="103" x2="51" y2="103"/><line x1="79" y1="103" x2="105" y2="103"/><line x1="133" y1="103" x2="159" y2="103"/><line x1="187" y1="103" x2="213" y2="103"/></g>
+        <text x="6" y="140" font-size="14" class="m">신호 하나에 사진 한 장</text>
+      </svg>
+      <h3 style="margin-top:8px">외부 트리거 입력</h3>
+      <p>프린터 신호에 맞춰 찍어야 사진마다 헤드 위치를 정확히 알 수 있다.</p>
+    </div>
+    <div class="card">
+      <svg viewBox="0 0 250 150" width="100%" role="img" aria-label="움직이는 프린터 헤드에 실린 작은 카메라와 뜨거운 노즐">
+        <rect x="56" y="14" width="138" height="50" rx="10" fill="var(--body)"/>
+        <polygon points="84,64 110,64 103,88 91,88" fill="#b8740c"/>
+        <g fill="none" stroke="var(--bad)" stroke-width="2" stroke-linecap="round"><path d="M70 100 q5 -8 0 -16"/><path d="M97 108 q5 -8 0 -14"/><path d="M124 100 q5 -8 0 -16"/></g>
+        <g transform="translate(166,84) rotate(28)"><rect x="-17" y="-17" width="34" height="34" rx="4" fill="var(--s3)"/><circle cx="0" cy="0" r="9" fill="#14161c"/></g>
+        <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 39 H44 M20 31 l-8 8 l8 8"/><path d="M206 39 H238 M230 31 l8 8 l-8 8"/></g>
+        <text x="60" y="136" font-size="14" class="m">200 °C 노즐</text><text x="150" y="136" font-size="14" class="m">보드형 카메라</text>
+      </svg>
+      <h3 style="margin-top:8px">작고 가볍고 열에 강할 것</h3>
+      <p>헤드에 실려 움직인다. 렌즈를 뺀 무게 30 g 이하, 주변 45~50 °C에서 동작해야 한다.</p>
+    </div>
+  </div>
+  <div class="src">근거: docs/blueprints/B-optics/B4-camera.md 2.1절(글로벌 셔터, 모노크롬, 하드웨어 트리거), docs/프린터-펌웨어-선정.md(프린터 핀 펄스로 촬영 시점 맞춤). 무게와 온도 조건은 헤드 장착을 고려한 이번 조사의 기준.</div>
+</section>
+
+<!-- 12 카메라 요구 숫자 -->
+<section class="slide" data-notes="<b>숫자가 어디서 나오는지 보여 드립니다.</b> 첫 줄은 공간입니다. 시야 20 mm를 가로 1280 화소로 나누면 화소 한 칸이 표면에서 16 µm이고 높이로는 31.6 µm입니다. 둘째 줄은 시간입니다. 초속 2.4 mm로 움직이며 20 µm마다 한 장을 찍으면 초당 120장이 필요합니다. 찍는 동안 헤드가 간격의 4분의 1 넘게 움직이지 않게 하려면 노출은 약 2 ms 이하여야 합니다. 셋째 줄은 밝기입니다. 어두운 재료에서는 밝기 단계가 많을수록 선 중심을 정확히 읽습니다.">
+  <div class="kicker">② 선정 기준 · 카메라 · 요구 숫자</div>
+  <h2>필요한 화소, 속도, 밝기 단계는 측정 조건에서 계산된다</h2>
+  <svg viewBox="0 0 1150 412" width="100%" role="img" aria-label="카메라 요구 사양 계산 흐름: 공간, 시간, 밝기 세 줄">
+    <g font-size="17" font-weight="700">
+      <text x="0" y="62">얼마나 잘게</text><text x="0" y="200">얼마나 빠르게</text><text x="0" y="338">밝기를 얼마나</text><text x="0" y="360">정확히</text>
+    </g>
+    <g font-size="15"><text x="0" y="84" class="m">공간</text><text x="0" y="222" class="m">시간</text><text x="0" y="382" class="m">신호</text></g>
+    <!-- 줄 1 -->
+    <g>
+      <rect x="150" y="12" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="402" y="12" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="654" y="12" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="906" y="12" width="244" height="104" rx="12" fill="var(--ok-soft)"/>
+      <g font-size="24" font-weight="800"><text x="166" y="54">20 mm ÷ 1280</text><text x="418" y="54">16 µm</text><text x="670" y="54">31.6 µm</text></g>
+      <g font-size="15"><text x="166" y="82" class="m">시야 ÷ 가로 화소 수</text><text x="418" y="82" class="m">화소 한 칸이 보는 표면</text><text x="670" y="82" class="m">화소 한 칸의 높이</text><text x="670" y="102" class="m">중심 계산으로 약 3 µm까지</text></g>
+      <text x="922" y="48" font-size="15" font-weight="700" style="fill:var(--ok)">요구</text>
+      <g font-size="19" font-weight="700"><text x="922" y="76">가로 1280~1920 화소</text><text x="922" y="102">화소 2.5~3.45 µm</text></g>
+    </g>
+    <!-- 줄 2 -->
+    <g>
+      <rect x="150" y="150" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="402" y="150" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="654" y="150" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="906" y="150" width="244" height="104" rx="12" fill="var(--ok-soft)"/>
+      <g font-size="24" font-weight="800"><text x="166" y="192">2.4 mm/s</text><text x="418" y="192">20 µm마다 한 장</text><text x="670" y="192">5 µm 이하</text></g>
+      <g font-size="15"><text x="166" y="220" class="m">층 위를 훑는 속도</text><text x="418" y="220" class="m">2.4 mm/s ÷ 20 µm</text><text x="418" y="240" class="m">= 초당 120장</text><text x="670" y="220" class="m">찍는 동안 움직여도 되는 거리</text><text x="670" y="240" class="m">(간격의 1/4)</text></g>
+      <text x="922" y="186" font-size="15" font-weight="700" style="fill:var(--ok)">요구</text>
+      <g font-size="19" font-weight="700"><text x="922" y="214">초당 120장 이상</text><text x="922" y="240">노출 약 2 ms 이하</text></g>
+    </g>
+    <!-- 줄 3 -->
+    <g>
+      <rect x="150" y="288" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="402" y="288" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="654" y="288" width="218" height="104" rx="12" fill="var(--card)" stroke="var(--line)"/>
+      <rect x="906" y="288" width="244" height="104" rx="12" fill="var(--ok-soft)"/>
+      <g font-size="24" font-weight="800"><text x="166" y="330">어두운 재료</text><text x="418" y="330">8 → 12 bit</text><text x="670" y="330">0.048 → 0.035</text></g>
+      <g font-size="15"><text x="166" y="358" class="m">선이 흐리게 찍힌다</text><text x="418" y="358" class="m">밝기를 더 잘게 나눠 기록</text><text x="670" y="358" class="m">선 중심 오차 (화소)</text><text x="670" y="378" class="m">밝기가 최대의 5 %일 때</text></g>
+      <text x="922" y="324" font-size="15" font-weight="700" style="fill:var(--ok)">요구</text>
+      <g font-size="19" font-weight="700"><text x="922" y="352">압축 없는 10~12 bit</text><text x="922" y="378">노출과 밝기 수동 설정</text></g>
+    </g>
+    <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M374 64 H396 M389 57 l7 7 l-7 7"/><path d="M626 64 H648 M641 57 l7 7 l-7 7"/><path d="M878 64 H900 M893 57 l7 7 l-7 7"/>
+      <path d="M374 202 H396 M389 195 l7 7 l-7 7"/><path d="M626 202 H648 M641 195 l7 7 l-7 7"/><path d="M878 202 H900 M893 195 l7 7 l-7 7"/>
+      <path d="M374 340 H396 M389 333 l7 7 l-7 7"/><path d="M626 340 H648 M641 333 l7 7 l-7 7"/><path d="M878 340 H900 M893 333 l7 7 l-7 7"/>
+    </g>
+  </svg>
+  <div class="src">근거: M54.md(시야 20.2 mm, 스캔 2.4 mm/s, 간격 20 µm), B4-camera.md 2.3절(노출 중 이동은 간격의 1/4 이하)과 6.2절(비트 깊이 시뮬레이션). 노출 상한 = 0.25 × 20 µm ÷ 2.4 mm/s ≈ 2.1 ms (계산).</div>
+</section>
+
+<!-- 13 카메라 후보 -->
+<section class="slide" data-notes="<b>카메라 후보입니다.</b> 먼저 정정할 것이 있습니다. 지금까지는 OV9281 센서를 쓴 USB 카메라를 가정했는데, 조사해 보니 USB 2.0으로는 압축하지 않은 영상을 초당 120장 보낼 수 없었습니다. 그래서 같은 센서를 쓰되 Raspberry Pi에 직접 연결하는 보드형과, USB3를 쓰는 산업용 카메라로 후보를 다시 잡았습니다. 보드형은 싸고 가볍지만 Raspberry Pi와 평면 케이블이 필요합니다. 산업용은 연결이 쉽고 문서가 충실하지만 본체만 36만 원에서 62만 원입니다.">
+  <div class="kicker">③ 후보 · 카메라</div>
+  <h2>카메라 후보: 값싼 보드형은 연결이, 산업용은 가격이 걸린다</h2>
+  <div class="card warn" style="display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:center;padding:10px 16px">
+    <p><b>기존 가정은 바꿔야 한다.</b> OV9281 USB 카메라는 초당 120장이 압축 영상뿐이고, 압축하지 않으면 초당 10장이다. Raspberry Pi 공식 글로벌 셔터 카메라는 컬러 전용이다.</p>
+    <svg viewBox="0 0 330 66" width="100%" role="img" aria-label="압축 없는 초당 120장에는 123 MB/s가 필요하지만 USB 2.0 상한은 60 MB/s">
+      <text x="0" y="14" font-size="14">필요한 전송량</text><rect x="104" y="2" width="184" height="16" rx="3" fill="var(--warn)"><title>1280 × 800, 8 bit, 초당 120장 = 123 MB/s</title></rect><text x="294" y="15" font-size="14" font-weight="700">123</text>
+      <text x="0" y="42" font-size="14">USB 2.0 상한</text><rect x="104" y="30" width="90" height="16" rx="3" fill="var(--muted)"><title>USB 2.0 이론 상한 60 MB/s</title></rect><text x="200" y="43" font-size="14" font-weight="700">60 MB/s</text>
+      <text x="0" y="63" font-size="12" class="m">1280 × 800, 8 bit, 초당 120장 기준 (계산)</text>
+    </svg>
+  </div>
+  <table class="mx" style="margin-top:8px">
+    <tr><th>대표 후보</th><th>초당 120장 (비압축)</th><th>트리거 입력</th><th>무게 · 연결</th><th>가격 · 구입</th><th>판단</th></tr>
+    <tr class="pick"><td>Innomaker CAM-MIPI9281RAW-V2<br><span class="sub">OV9281 · 화소 3&nbsp;µm · 보드형</span></td><td><span class="mk ok">●</span>10&nbsp;bit, 720줄에서 137장</td><td><span class="mk ok">●</span>절연, 3.3~5&nbsp;V</td><td><span class="mk warn">▲</span>4&nbsp;g, Raspberry Pi 전용</td><td><span class="mk ok">●</span>약 6.7만 원, 국내</td><td><span class="tag ok">지금 살 대안</span></td></tr>
+    <tr><td>Innomaker CAM-IMX296Mono-GS<br><span class="sub">IMX296 · 화소 3.45&nbsp;µm · 보드형</span></td><td><span class="mk warn">▲</span>532줄 이하에서만 (계산)</td><td><span class="mk ok">●</span>절연, 3.3~5&nbsp;V</td><td><span class="mk warn">▲</span>무게 미상, Raspberry Pi 전용</td><td><span class="mk warn">▲</span>약 8.8만 원, 품절</td><td><span class="tag acc">예비</span></td></tr>
+    <tr class="pick"><td>Basler dart daA1440-220um<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 227장, 12&nbsp;bit 지원</td><td><span class="mk warn">▲</span>3.3 V만 (5&nbsp;V 불가)</td><td><span class="mk ok">●</span>15&nbsp;g 미만, USB3</td><td><span class="mk warn">▲</span>약 41만~50만 원, 납기 4주</td><td><span class="tag ok">본 측정용 1순위</span></td></tr>
+    <tr><td>FLIR Firefly S FFY-U3-16S2M<br><span class="sub">IMX296 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk warn">▲</span>약 500줄 이하에서만 (계산)</td><td><span class="mk ok">●</span>2.6~24&nbsp;V</td><td><span class="mk ok">●</span>20&nbsp;g, USB3</td><td><span class="mk warn">▲</span>약 36만 원, 재고 있음</td><td><span class="tag acc">재고 있는 차선</span></td></tr>
+    <tr><td>Allied Vision Alvium 1800 U-158m<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 131장, 12&nbsp;bit</td><td><span class="mk ok">●</span>2.0~5.5&nbsp;V</td><td><span class="mk warn">▲</span>45~65&nbsp;g, USB3</td><td><span class="mk bad">✕</span>약 58만~62만 원</td><td><span class="tag warn">값이 높음</span></td></tr>
+    <tr><td>FLIR Blackfly S BFS-U3-16S2M<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 226장</td><td><span class="mk ok">●</span>광절연 입력</td><td><span class="mk warn">▲</span>36&nbsp;g, USB3</td><td><span class="mk bad">✕</span>약 57만 원, 재고 1개</td><td><span class="tag warn">값이 높음</span></td></tr>
+  </table>
+  <div class="legend" style="margin-top:6px"><span><span class="mk ok">●</span>충족</span><span><span class="mk warn">▲</span>일부 충족 또는 확인 필요</span><span><span class="mk bad">✕</span>미충족</span><span>모두 흑백, 글로벌 셔터</span></div>
+  <div class="src">근거: docs/카메라-조사/research_notes (2026-11-25). 사양은 제조사 문서, 보드형 가격은 디바이스마트(부가세 포함), 산업용 가격은 DigiKey 한국 표시가에 부가세 10 %를 더한 계산. 줄 수 한계는 드라이버 상수와 제조사 표로 계산한 값이라 실측 필요.</div>
+</section>
+
+<!-- 14 카메라 추천 -->
+<section class="slide" data-notes="<b>카메라 제안입니다.</b> 본 측정용 1순위는 Basler dart입니다. 전체 화면으로 초당 227장이 나오고 15 g이 안 되며 USB3로 바로 연결됩니다. 다만 본체만 41만 원에서 50만 원이고 납기가 4주이며, 제조사 문서에 아직 양산 전이라는 표시가 있어서 구입 가능 시점을 확인해야 합니다. 그래서 먼저 6만 7천 원짜리 Innomaker 보드를 사서 촬영 절차를 확인하자는 것이 제안입니다. 이 보드는 지금 설계와 같은 센서라 배치를 바꾸지 않아도 됩니다. 걸리는 점은 Raspberry Pi와 평면 케이블이 필요하다는 것입니다.">
+  <div class="kicker">④ 추천 · 카메라</div>
+  <h2>카메라 제안: 본 측정은 Basler dart, 먼저 사는 것은 OV9281 보드</h2>
+  <div class="grid g2" style="gap:16px">
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">본 측정용 1순위</span><h3 style="margin:0">Basler dart daA1440-220um</h3></div>
+      <svg viewBox="0 0 520 112" width="100%" role="img" aria-label="Basler dart 카메라와 100원 동전의 실제 크기 비교">
+        <circle cx="46" cy="56" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="53" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="70" font-size="13" text-anchor="middle" class="m">24 mm</text>
+        <rect x="124" y="10" width="93" height="93" rx="8" fill="var(--body)"/><circle cx="170.5" cy="56.5" r="24" fill="var(--metal)"/><circle cx="170.5" cy="56.5" r="14" fill="#14161c"/>
+        <text x="240" y="44" font-size="16" font-weight="700">29 × 29 × 20 mm, 15 g 미만</text><text x="240" y="66" font-size="15" class="m">센서 IMX273, 1440 × 1080 화소</text><text x="240" y="88" font-size="15" class="m">USB3, M12 또는 CS 렌즈 마운트</text>
+      </svg>
+      <ul>
+        <li><b>전체 화면 초당 227장</b>, 12 bit 출력 지원, 3.3 V 신호에 바로 연결</li>
+        <li>USB3라 일반 PC와 Raspberry Pi에 모두 연결된다</li>
+        <li><b>걸리는 점:</b> 본체 약 41만~50만 원, 납기 4주, 문서에 양산 전 표시, 동작 50 °C까지</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">지금 살 대안</span><h3 style="margin:0">Innomaker CAM-MIPI9281RAW-V2</h3></div>
+      <svg viewBox="0 0 520 112" width="100%" role="img" aria-label="Innomaker OV9281 보드와 100원 동전의 실제 크기 비교">
+        <circle cx="46" cy="56" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="53" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="70" font-size="13" text-anchor="middle" class="m">24 mm</text>
+        <rect x="120" y="5" width="102" height="102" rx="5" fill="var(--s3)"/><circle cx="171" cy="56" r="24" fill="var(--body)"/><circle cx="171" cy="56" r="13" fill="#14161c"/>
+        <g fill="var(--stage)"><circle cx="128" cy="13" r="3.5"/><circle cx="214" cy="13" r="3.5"/><circle cx="128" cy="99" r="3.5"/><circle cx="214" cy="99" r="3.5"/></g>
+        <text x="240" y="44" font-size="16" font-weight="700">32 × 32 mm 보드, 4 g</text><text x="240" y="66" font-size="15" class="m">센서 OV9281, 1280 × 800 화소</text><text x="240" y="88" font-size="15" class="m">Raspberry Pi 카메라 단자, M12 렌즈</text>
+      </svg>
+      <ul>
+        <li><b>약 6.7만 원</b>, 지금 설계(화소 3 µm, 시야 20 mm)를 그대로 쓴다</li>
+        <li>10 bit로 1280 × 720에서 <b>초당 137장</b>, 절연된 트리거 입력</li>
+        <li><b>걸리는 점:</b> Raspberry Pi와 평면 케이블이 필요, 450 nm 감도와 보드 동작 온도 미상</li>
+      </ul>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:14px;gap:14px">
+    <div class="tile"><div class="k"><b style="color:var(--ink)">렌즈</b></div><div class="k">두 카메라 모두 M12 8 mm 렌즈를 쓴다. 약 4만~14만 원. 왜곡이 작은 렌즈는 확인한 것이 없어 교정으로 보정한다.</div></div>
+    <div class="tile"><div class="k"><b style="color:var(--ink)">배치</b></div><div class="k">화소 3.45 µm 센서는 지금 배치에서 화소당 약 18 µm가 된다. 거리를 40~45 mm로 줄이거나 10 mm 렌즈를 쓴다 (계산).</div></div>
+    <div class="tile"><div class="k"><b style="color:var(--ink)">납기가 막히면</b></div><div class="k">FLIR Firefly S: 약 36만 원, 재고 있음, 20 g. 읽는 줄 수를 줄여야 초당 120장이 나온다.</div></div>
+  </div>
+  <div class="src">근거: Basler 제품 문서(docs.baslerweb.com, 2026-11-25 확인), Innomaker 설명서 V1.4와 저장소 README(모드별 초당 장수), 디바이스마트·DigiKey 한국 상품 페이지(11-25). 렌즈: Raspberry Pi SC0949 42,900원, Edmund #69-262 123,400원(부가세 별도, 품절).</div>
+</section>
+
+
+
+<!-- 15 최종 구성과 다음 할 일 -->
+<section class="slide" data-notes="<b>마지막 장입니다.</b> 레이저와 카메라를 모두 1순위로 사면 레이저 값을 빼고도 약 113만 원이라 한도 120만 원을 넘습니다. 그래서 두 단계를 제안합니다. 먼저 시험 구성, 곧 Quarton 레이저와 OV9281 보드로 약 74만 원에서 79만 원 안에서 시작합니다. 이 구성으로 프린터 연동과 촬영, 교정 절차를 확인하고, 선 두께와 속도를 직접 잽니다. 그 결과와 MVpico 견적을 보고 레이저와 카메라 중 부족한 쪽만 본 측정용으로 올리겠습니다. 구매 전에는 학교 안전 담당 확인이 먼저입니다.">
+  <div class="kicker">④ 추천 · 정리</div>
+  <h2>제안: 시험 구성으로 시작하고, 부족한 쪽만 본 측정용으로 올린다</h2>
+  <div class="grid flex1" style="grid-template-columns:1.2fr .8fr;gap:22px;align-items:start">
+    <div class="card">
+      <h3>측정 장비 예산 한도 약 120만 원 (프린터 본체 제외)</h3>
+      <div class="legend" style="margin:4px 0 2px;flex-wrap:wrap;gap:14px">
+        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--line)"/></svg> 기준물 · 개조</span>
+        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s3)"/></svg> 카메라 · 렌즈</span>
+        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s2)"/></svg> 거치대 · 배선</span>
+        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s1)"/></svg> 레이저</span>
+      </div>
+      <svg viewBox="0 0 680 286" width="100%" role="img" aria-label="시험 구성은 약 74만~79만 원, 본 측정 구성은 레이저를 빼고 약 113만 원으로 한도 120만 원에 닿는다">
+        <line x1="572" y1="18" x2="572" y2="270" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="578" y="30" font-size="15" style="fill:var(--bad)" font-weight="700">한도 120만</text>
+        <text x="20" y="52" font-size="17" font-weight="700">시험 구성: Quarton 520 nm + OV9281 보드</text>
+        <rect x="20" y="64" width="154" height="36" rx="4" fill="var(--line)"><title>기준물 · 개조 약 34만 원</title></rect>
+        <rect x="176" y="64" width="49" height="36" rx="4" fill="var(--s3)"><title>카메라 6.7만 + 렌즈 4.3만 원</title></rect>
+        <rect x="227" y="64" width="67" height="36" rx="4" fill="var(--s2)"><title>거치대 · 배선 15만 원 (추정)</title></rect>
+        <rect x="296" y="64" width="74" height="36" rx="4" fill="var(--s1)"><title>Quarton 약 14만~19만 원</title></rect>
+        <g font-size="15" text-anchor="middle"><text x="97" y="120">34</text><text x="200" y="120">11</text><text x="260" y="120">15</text><text x="333" y="120">14~19</text></g>
+        <text x="384" y="88" font-size="18" font-weight="800">약 74만~79만 원</text>
+        <text x="20" y="176" font-size="17" font-weight="700">본 측정 구성: MVpico 450 nm + Basler dart</text>
+        <rect x="20" y="188" width="154" height="36" rx="4" fill="var(--line)"><title>기준물 · 개조 약 34만 원</title></rect>
+        <rect x="176" y="188" width="291" height="36" rx="4" fill="var(--s3)"><title>dart 약 50만 + 렌즈 약 14만 원</title></rect>
+        <rect x="469" y="188" width="67" height="36" rx="4" fill="var(--s2)"><title>거치대 · 배선 15만 원 (추정)</title></rect>
+        <rect x="538" y="188" width="120" height="36" rx="4" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-dasharray="7 5"><title>MVpico 가격 미상</title></rect>
+        <g font-size="15" text-anchor="middle"><text x="97" y="244">34</text><text x="321" y="244">64</text><text x="502" y="244">15</text><text x="628" y="244">레이저 값 미상</text></g>
+        <text x="20" y="272" font-size="16" font-weight="700">레이저를 빼고도 약 113만 원: 레이저를 더하면 한도를 넘는다</text>
+      </svg>
+      <p class="small muted">단위 만 원. 시험 구성에는 Raspberry Pi가 따로 필요하다.</p>
+    </div>
+    <div>
+      <div class="step"><span class="num">1</span><div><div class="t">학교 안전 담당 확인</div><div class="d">레이저 등급별 요구 사항과 수입 부품 인증</div></div></div>
+      <div class="step"><span class="num">2</span><div><div class="t">MVpico 견적과 등급 서류 요청</div><div class="d">LASER COMPONENTS에 문의, 비용 없음</div></div></div>
+      <div class="step"><span class="num">3</span><div><div class="t">시험 구성 구매</div><div class="d">Quarton 레이저, OV9281 보드, M12 8 mm 렌즈</div></div></div>
+      <div class="step"><span class="num">4</span><div><div class="t">받은 뒤 직접 잰다</div><div class="d">선 두께, 초당 120장과 트리거, 헤드 위 케이블, 온도</div></div></div>
+      <div class="step"><span class="num">5</span><div><div class="t">본 측정 구성과 예산 결정</div><div class="d">시험 결과와 견적을 보고 부족한 쪽만 올린다</div></div></div>
+      <div class="card warn" style="margin-top:8px;padding:10px 14px"><p><b>결정이 필요한 것:</b> 두 1순위를 모두 사면 한도를 넘는다. 한도를 올릴지, 한쪽만 올릴지 정해야 한다.</p></div>
+    </div>
+  </div>
+  <div class="src">근거: 기준물 30.65만 + 개조 3.25만 원(docs/프린터-펌웨어-선정.md 8절), 거치대 · 배선 15만 원은 M54.md의 추정. 카메라와 렌즈는 부가세 포함 계산(dart S-mount 50.0만 + Edmund 렌즈 13.6만, OV9281 보드 6.7만 + SC0949 렌즈 4.3만). 레이저는 2026-11-04, 카메라는 11-25 관측값.</div>
+</section>
+
+</div></div>
+<div id="notes"></div>
+<div id="hud"><i></i></div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var deck=document.getElementById('deck'), notes=document.getElementById('notes'), bar=document.querySelector('#hud i');
+  var cur=0, n=slides.length;
+  slides.forEach(function(el,k){
+    if(el.querySelector('.foot'))return;
+    var d=document.createElement('div');d.className='foot';
+    d.innerHTML='<span>레이저 삼각측량 센서: 레이저와 카메라 선정</span><span>'+(k+1)+' / '+n+'</span>';el.appendChild(d);
+  });
+  function fit(){
+    var s=Math.min(window.innerWidth/1300, window.innerHeight/740);
+    deck.style.transform='scale('+s+')';
+  }
+  function show(i){
+    cur=Math.max(0,Math.min(n-1,i));
+    slides.forEach(function(el,k){el.classList.toggle('on',k===cur)});
+    bar.style.width=((cur+1)/n*100)+'%';
+    notes.innerHTML=slides[cur].getAttribute('data-notes')||'';
+    try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  }
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(cur+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+    else if(e.key==='Home'){show(0)} else if(e.key==='End'){show(n-1)}
+    else if(e.key==='n'||e.key==='N'){notes.classList.toggle('on')}
+    else if(e.key==='f'||e.key==='F'){ if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()} else {document.exitFullscreen()} }
+    else if(e.key==='p'||e.key==='P'){window.print()}
+  });
+  document.getElementById('viewport').addEventListener('click',function(e){
+    if(e.target.closest('#notes'))return;
+    var x=e.clientX/window.innerWidth; show(x<0.3?cur-1:cur+1);
+  });
+  window.addEventListener('resize',fit);
+  var h=parseInt((location.hash||'').slice(1),10);
+  fit(); show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
