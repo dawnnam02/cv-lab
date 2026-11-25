@@ -155,7 +155,7 @@ svg .dim{fill:#aeb6c5}
 </section>
 
 <!-- 2 결론 먼저 -->
-<section class="slide" data-notes="<b>결론부터 말씀드립니다.</b> 레이저는 450 nm 파란색, 1 mW 이하 라인 레이저가 기준에 가장 맞습니다. 다만 기준을 전부 채우는 제품은 찾지 못해서, 본 측정용 1순위는 견적을 받아야 하고, 그 전에 장비 연동을 확인할 시험용을 먼저 사는 두 단계를 제안합니다. 카메라도 같은 방식으로 1순위와 지금 살 수 있는 대안을 함께 제시합니다.">
+<section class="slide" data-notes="<b>결론부터 말씀드립니다.</b> 레이저는 450 nm 파란색, 1 mW 이하 라인 레이저가 기준에 가장 맞습니다. 1순위는 FLEXPOINT MVpico인데 가격을 몰라서, 견적이 남는 예산 안에 들어오면 사고 넘으면 Quarton 녹색 레이저로 갑니다. 카메라는 한도 120만 원 안에서 가능한 두 안을 가져왔습니다. PC에 바로 연결하는 산업용 카메라와, Raspberry Pi를 사서 붙이는 보드형 카메라입니다. 어느 쪽으로 갈지는 오늘 정했으면 합니다.">
   <div class="kicker">결론 먼저</div>
   <h2>450 nm · 1 mW 라인 레이저와 흑백 글로벌 셔터 카메라</h2>
   <div class="flex1 center">
@@ -163,15 +163,15 @@ svg .dim{fill:#aeb6c5}
     <div class="card">
       <div class="row" style="margin-bottom:8px"><span class="pill">레이저</span><h3 style="margin:0">파란색 450 nm, 1 mW 이하, 선 모양</h3></div>
       <table>
-        <tr><th style="width:120px">본 측정용 1순위</th><td><b>FLEXPOINT MVpico 450 nm 1 mW 30°</b><br><span class="small muted">가격과 등급 서류는 견적으로 확인해야 함</span></td></tr>
-        <tr><th>지금 살 대안</th><td><b>Quarton VLM-520-56 (녹색 520 nm)</b><br><span class="small muted">약 14만~19만 원, 장비 연동과 절차 확인용</span></td></tr>
+        <tr><th style="width:120px">1순위</th><td><b>FLEXPOINT MVpico 450 nm 1 mW 30°</b><br><span class="small muted">견적이 남는 레이저 예산 안에 들어올 때</span></td></tr>
+        <tr><th>예산 안 대안</th><td><b>Quarton VLM-520-56 (녹색 520 nm)</b><br><span class="small muted">약 14만~19만 원, 견적이 예산을 넘을 때</span></td></tr>
       </table>
     </div>
     <div class="card">
       <div class="row" style="margin-bottom:8px"><span class="pill">카메라</span><h3 style="margin:0">흑백, 글로벌 셔터, 초당 120장 이상</h3></div>
       <table>
-        <tr><th style="width:120px">본 측정용 1순위</th><td><b>Basler dart daA1440-220um</b><br><span class="small muted">본체 약 41만~50만 원, 납기와 예산 확인이 필요함</span></td></tr>
-        <tr><th>지금 살 대안</th><td><b>Innomaker OV9281 보드 (CAM-MIPI9281RAW-V2)</b><br><span class="small muted">약 6.7만 원, Raspberry Pi에 연결해 촬영 절차 확인용</span></td></tr>
+        <tr><th style="width:120px">안 A · PC에 연결</th><td><b>FLIR Firefly S (USB3)</b><br><span class="small muted">카메라 쪽 약 44만 원, 레이저에 약 27만 원이 남음</span></td></tr>
+        <tr><th>안 B · Raspberry Pi</th><td><b>Innomaker OV9281 보드 + Raspberry Pi</b><br><span class="small muted">카메라 쪽 약 33만~36만 원, 레이저에 약 36만~38만 원이 남음</span></td></tr>
       </table>
     </div>
   </div>
@@ -186,14 +186,14 @@ svg .dim{fill:#aeb6c5}
       <text x="24" y="88" class="m">선이 밀린 만큼이 높이</text>
       <text x="324" y="88" class="m">오차를 줄이는 조건</text>
       <text x="624" y="88" class="m">레이저 823개, 카메라 8종</text>
-      <text x="924" y="88" class="m">1순위와 지금 살 대안</text>
+      <text x="924" y="88" class="m">한도 120만 원 안의 구성</text>
     </g>
     <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path d="M262 68 H288 M280 60 l8 8 l-8 8"/><path d="M562 68 H588 M580 60 l8 8 l-8 8"/><path d="M862 68 H888 M880 60 l8 8 l-8 8"/>
     </g>
   </svg>
   </div>
-  <div class="src">근거: docs/레이저-조사/reports (2026-11-03, 11-04), docs/카메라-조사 (2026-11-25). 가격과 재고는 조사일 기준이며 업체 문의는 하지 않았음.</div>
+  <div class="src">근거: docs/레이저-조사/reports (2026-11-03, 11-04), docs/카메라-조사 (2026-11-25). 가격과 재고는 조사일 기준이며 업체 문의는 하지 않았음. 예산 한도는 120만 원으로 고정.</div>
 </section>
 
 <!-- 3 원리 -->
@@ -487,11 +487,11 @@ svg .dim{fill:#aeb6c5}
   </svg>
   <table class="mx" style="margin-top:6px">
     <tr><th>대표 후보</th><th>파장</th><th>출력 · 등급</th><th>선 두께 · 초점</th><th>무게 · 온도</th><th>도착 가격 · 구입</th><th>판단</th></tr>
-    <tr class="pick"><td>FLEXPOINT MVpico<br><span class="sub">LASER COMPONENTS</span></td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW 주문 가능, 등급 서류 미공개</td><td><span class="mk ok">●</span>70 mm에서 약 81&nbsp;µm, 초점 조정</td><td><span class="mk ok">●</span>약 10&nbsp;g, 50&nbsp;°C</td><td><span class="mk unk">?</span>미상, 해외 견적</td><td><span class="tag ok">본 측정용 1순위</span></td></tr>
+    <tr class="pick"><td>FLEXPOINT MVpico<br><span class="sub">LASER COMPONENTS</span></td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW 주문 가능, 등급 서류 미공개</td><td><span class="mk ok">●</span>70 mm에서 약 81&nbsp;µm, 초점 조정</td><td><span class="mk ok">●</span>약 10&nbsp;g, 50&nbsp;°C</td><td><span class="mk unk">?</span>미상, 해외 견적</td><td><span class="tag ok">1순위</span></td></tr>
     <tr><td>FLEXPOINT FP-L</td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW 미만 표기, 등급 미상</td><td><span class="mk warn">▲</span>100&nbsp;mm 안쪽 자료 없음, 초점 고정</td><td><span class="mk ok">●</span>약 16&nbsp;g, 50&nbsp;°C</td><td><span class="mk unk">?</span>미상, 해외 견적</td><td><span class="tag acc">예산용 예비</span></td></tr>
-    <tr><td>Edmund #19-463 + #37-092</td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW, 결합 뒤 등급 미상</td><td><span class="mk bad">✕</span>선 두께 자료 없음, 결합 미확인</td><td><span class="mk warn">▲</span>무게 미상, 50&nbsp;°C</td><td><span class="mk warn">▲</span>약 66만~71만 원, 국내 재고</td><td><span class="tag acc">견적이 막힐 때</span></td></tr>
-    <tr class="pick"><td>Quarton VLM-520-56</td><td><span class="mk warn">▲</span>520&nbsp;nm 초록</td><td><span class="mk ok">●</span>Class 1M, 제조사 문서</td><td><span class="mk warn">▲</span>보증은 1&nbsp;mm 미만뿐, 초점 100&nbsp;mm</td><td><span class="mk ok">●</span>17&nbsp;g, 60&nbsp;°C</td><td><span class="mk ok">●</span>약 14만~19만 원, 국내 재고</td><td><span class="tag ok">지금 살 시험용</span></td></tr>
-    <tr><td>Picotronic LH650</td><td><span class="mk bad">✕</span>650&nbsp;nm 빨강</td><td><span class="mk ok">●</span>4&nbsp;mW, Class 2 표기</td><td><span class="mk ok">●</span>100 mm에서 100&nbsp;µm 미만</td><td><span class="mk ok">●</span>10&nbsp;g, 60&nbsp;°C</td><td><span class="mk warn">▲</span>약 42만 원, 독일 직구</td><td><span class="tag warn">마지막 대안</span></td></tr>
+    <tr><td>Edmund #19-463 + #37-092</td><td><span class="mk ok">●</span>450&nbsp;nm</td><td><span class="mk warn">▲</span>1&nbsp;mW, 결합 뒤 등급 미상</td><td><span class="mk bad">✕</span>선 두께 자료 없음, 결합 미확인</td><td><span class="mk warn">▲</span>무게 미상, 50&nbsp;°C</td><td><span class="mk warn">▲</span>약 66만~71만 원, 국내 재고</td><td><span class="tag warn">한도 밖</span></td></tr>
+    <tr class="pick"><td>Quarton VLM-520-56</td><td><span class="mk warn">▲</span>520&nbsp;nm 초록</td><td><span class="mk ok">●</span>Class 1M, 제조사 문서</td><td><span class="mk warn">▲</span>보증은 1&nbsp;mm 미만뿐, 초점 100&nbsp;mm</td><td><span class="mk ok">●</span>17&nbsp;g, 60&nbsp;°C</td><td><span class="mk ok">●</span>약 14만~19만 원, 국내 재고</td><td><span class="tag ok">예산 안 대안</span></td></tr>
+    <tr><td>Picotronic LH650</td><td><span class="mk bad">✕</span>650&nbsp;nm 빨강</td><td><span class="mk ok">●</span>4&nbsp;mW, Class 2 표기</td><td><span class="mk ok">●</span>100 mm에서 100&nbsp;µm 미만</td><td><span class="mk ok">●</span>10&nbsp;g, 60&nbsp;°C</td><td><span class="mk warn">▲</span>약 42만 원, 독일 직구</td><td><span class="tag warn">한도 밖</span></td></tr>
     <tr><td>이름 없는 450&nbsp;nm 모듈</td><td><span class="mk ok">●</span>450&nbsp;nm 표기</td><td><span class="mk bad">✕</span>등급과 문서 없음</td><td><span class="mk bad">✕</span>자료 없음</td><td><span class="mk unk">?</span>미상</td><td><span class="mk ok">●</span>약 3만~7만 원, 국내</td><td><span class="tag bad">제외</span></td></tr>
   </table>
   <div class="legend" style="margin-top:8px"><span><span class="mk ok">●</span>충족</span><span><span class="mk warn">▲</span>일부 충족 또는 확인 필요</span><span><span class="mk bad">✕</span>미충족</span><span><span class="mk unk">?</span>자료 없음</span></div>
@@ -499,12 +499,12 @@ svg .dim{fill:#aeb6c5}
 </section>
 
 <!-- 10 레이저 추천 -->
-<section class="slide" data-notes="<b>레이저 제안입니다.</b> 본 측정용 1순위는 LASER COMPONENTS의 FLEXPOINT MVpico 450 nm 1 mW 30도입니다. 3D 삼각측량용으로 나온 제품이라 직선도와 온도 안정성이 사양표에 있습니다. 다만 가격과 등급 서류는 견적을 받아야 알 수 있습니다. 그 사이에 Quarton 녹색 모듈을 하나 사서 프린터 연동과 촬영 절차를 먼저 확인하자는 것이 제안입니다. 이 모듈로는 20 µm 정확도를 증명할 수 없다는 점은 분명히 해 둡니다. 구매 전에는 학교 안전 담당 확인이 필요합니다.">
+<section class="slide" data-notes="<b>레이저 제안입니다.</b> 1순위는 LASER COMPONENTS의 FLEXPOINT MVpico 450 nm 1 mW 30도입니다. 3D 삼각측량용으로 나온 제품이라 직선도와 온도 안정성이 사양표에 있습니다. 다만 가격을 모릅니다. 한도가 120만 원으로 고정이라 레이저에 쓸 수 있는 돈은 카메라 구성에 따라 27만 원에서 38만 원입니다. 견적이 그 안에 들어오면 MVpico를 사고, 넘으면 Quarton 녹색 모듈로 갑니다. Quarton은 선 두께 보증이 약해서 받은 뒤 직접 재야 합니다. 구매 전에는 학교 안전 담당 확인이 필요합니다.">
   <div class="kicker">④ 추천 · 레이저</div>
-  <h2>레이저 제안: 본 측정은 MVpico 450 nm, 먼저 사는 것은 Quarton 520 nm</h2>
+  <h2>레이저 제안: 견적이 예산 안이면 MVpico 450 nm, 넘으면 Quarton 520 nm</h2>
   <div class="grid g2" style="gap:16px">
     <div class="card">
-      <div class="row" style="margin-bottom:6px"><span class="tag ok">본 측정용 1순위</span><h3 style="margin:0">FLEXPOINT MVpico 450 nm · 1 mW · 30°</h3></div>
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">1순위</span><h3 style="margin:0">FLEXPOINT MVpico 450 nm · 1 mW · 30°</h3></div>
       <svg viewBox="0 0 520 96" width="100%" role="img" aria-label="MVpico 모듈과 100원 동전의 실제 크기 비교">
         <circle cx="46" cy="48" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="45" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="62" font-size="13" text-anchor="middle" class="m">24 mm</text>
         <rect x="120" y="32" width="150" height="32" rx="5" fill="var(--body)"/><rect x="262" y="35" width="10" height="26" rx="2" fill="var(--beam)"/>
@@ -518,7 +518,7 @@ svg .dim{fill:#aeb6c5}
       </ul>
     </div>
     <div class="card">
-      <div class="row" style="margin-bottom:6px"><span class="tag ok">지금 살 시험용</span><h3 style="margin:0">Quarton VLM-520-56 LPO-D30-F10</h3></div>
+      <div class="row" style="margin-bottom:6px"><span class="tag acc">예산을 넘을 때</span><h3 style="margin:0">Quarton VLM-520-56 LPO-D30-F10</h3></div>
       <svg viewBox="0 0 520 96" width="100%" role="img" aria-label="Quarton 모듈과 100원 동전의 실제 크기 비교">
         <circle cx="46" cy="48" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="45" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="62" font-size="13" text-anchor="middle" class="m">24 mm</text>
         <rect x="120" y="32" width="128" height="32" rx="5" fill="var(--body)"/><rect x="240" y="35" width="10" height="26" rx="2" fill="#1baf7a"/>
@@ -527,25 +527,25 @@ svg .dim{fill:#aeb6c5}
       </svg>
       <ul>
         <li><b>약 14만~19만 원</b>, 국내 재고, Class 1M 문서 있음</li>
-        <li><b>맡을 일:</b> 프린터 연동, 노출, 선 추출, 교정 절차 확인</li>
+        <li><b>쓰임:</b> 0.2 mm 판정용(추론). 선 두께는 받은 뒤 직접 잰다</li>
         <li><b>한계:</b> 선 두께 보증이 약하고 초점이 100 mm 고정. 20 µm 정확도는 증명하지 못한다</li>
       </ul>
     </div>
   </div>
-  <svg viewBox="0 0 1150 118" width="100%" style="margin-top:14px" role="img" aria-label="구매 순서: 견적 요청, 한도 안이면 MVpico 구매, 막히면 Edmund 조합, 그래도 막히면 Picotronic LH650">
+  <svg viewBox="0 0 1150 118" width="100%" style="margin-top:14px" role="img" aria-label="구매 순서: 견적 요청, 예산 안이면 MVpico, 넘으면 Quarton, 한도 밖 후보">
     <g font-size="17" font-weight="700">
       <rect x="0" y="8" width="262" height="98" rx="12" fill="var(--accent-soft)"/><text x="16" y="38">① 견적과 등급 서류 요청</text>
-      <rect x="296" y="8" width="262" height="98" rx="12" fill="var(--ok-soft)"/><text x="312" y="38">② 한도 안이면 MVpico 구매</text>
-      <rect x="592" y="8" width="262" height="98" rx="12" fill="var(--warn-soft)"/><text x="608" y="38">③ 막히면 Edmund 조합</text>
-      <rect x="888" y="8" width="262" height="98" rx="12" fill="var(--warn-soft)"/><text x="904" y="38">④ 그래도 막히면 LH650</text>
+      <rect x="296" y="8" width="262" height="98" rx="12" fill="var(--ok-soft)"/><text x="312" y="38">② 예산 안이면 MVpico</text>
+      <rect x="592" y="8" width="262" height="98" rx="12" fill="var(--ok-soft)"/><text x="608" y="38">③ 넘으면 Quarton</text>
+      <rect x="888" y="8" width="262" height="98" rx="12" fill="var(--bad-soft)"/><text x="904" y="38">한도 밖이라 제외</text>
     </g>
     <g font-size="15">
-      <text x="16" y="64" class="m">LASER COMPONENTS, 비용 0원</text><text x="16" y="86" class="m">같은 주에 시험용 구매</text>
-      <text x="312" y="64" class="m">레이저와 필터 한도</text><text x="312" y="86" class="m">약 53만~57만 원 (계산)</text>
-      <text x="608" y="64" class="m">450 nm 1 mW, 국내 재고</text><text x="608" y="86" class="m">약 66만~71만 원, 한도 초과</text>
-      <text x="904" y="64" class="m">650 nm 빨강, 약 42만 원</text><text x="904" y="86" class="m">0.2 mm 판정만 먼저</text>
+      <text x="16" y="64" class="m">LASER COMPONENTS, 비용 0원</text><text x="16" y="86" class="m">답을 기다리는 기한 2주</text>
+      <text x="312" y="64" class="m">레이저에 남는 돈</text><text x="312" y="86" class="m">약 27만~38만 원 (카메라 구성에 따라)</text>
+      <text x="608" y="64" class="m">520 nm 초록, 국내 재고</text><text x="608" y="86" class="m">약 14만~19만 원</text>
+      <text x="904" y="64" class="m">Edmund 조합 66만~71만 원</text><text x="904" y="86" class="m">Picotronic LH650 약 42만 원</text>
     </g>
-    <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M268 57 H290 M283 50 l7 7 l-7 7"/><path d="M564 57 H586 M579 50 l7 7 l-7 7"/><path d="M860 57 H882 M875 50 l7 7 l-7 7"/></g>
+    <g stroke="var(--muted)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M268 57 H290 M283 50 l7 7 l-7 7"/><path d="M564 57 H586 M579 50 l7 7 l-7 7"/></g>
   </svg>
   <div class="card warn" style="margin-top:12px;padding:10px 16px"><p><b>구매 전 확인:</b> 학교 안전 담당과 먼저 상의한다. 한국 레이저 규정 원문은 아직 확인하지 못했고, 제조사 매뉴얼은 빔 출구 100 mm 안쪽에 눈이 닿지 않게 하라고 요구한다.</p></div>
   <div class="src">근거: FLEXPOINT MVpico 데이터시트(2025), Quarton VLM-520-56 매뉴얼, 후보 전수 보고서(2026-11-04). 가격은 11-04 관측값과 계산. 구매 전 학교 안전 담당 확인 필요: 한국 레이저 규정 원문은 아직 확인하지 못함.</div>
@@ -667,7 +667,7 @@ svg .dim{fill:#aeb6c5}
 </section>
 
 <!-- 13 카메라 후보 -->
-<section class="slide" data-notes="<b>카메라 후보입니다.</b> 먼저 정정할 것이 있습니다. 지금까지는 OV9281 센서를 쓴 USB 카메라를 가정했는데, 조사해 보니 USB 2.0으로는 압축하지 않은 영상을 초당 120장 보낼 수 없었습니다. 그래서 같은 센서를 쓰되 Raspberry Pi에 직접 연결하는 보드형과, USB3를 쓰는 산업용 카메라로 후보를 다시 잡았습니다. 보드형은 싸고 가볍지만 Raspberry Pi와 평면 케이블이 필요합니다. 산업용은 연결이 쉽고 문서가 충실하지만 본체만 36만 원에서 62만 원입니다.">
+<section class="slide" data-notes="<b>카메라 후보입니다.</b> 먼저 정정할 것이 있습니다. 지금까지는 OV9281 센서를 쓴 USB 카메라를 가정했는데, 조사해 보니 USB 2.0으로는 압축하지 않은 영상을 초당 120장 보낼 수 없었습니다. 그래서 같은 센서를 쓰되 Raspberry Pi에 직접 연결하는 보드형과, USB3를 쓰는 산업용 카메라로 후보를 다시 잡았습니다. 보드형은 싸고 가볍지만 Raspberry Pi를 새로 사야 합니다. 산업용은 PC에 바로 연결되고 문서가 충실하지만 본체만 36만 원에서 62만 원입니다. 한도 120만 원 안에 들어오는 것은 표에서 색칠한 두 줄입니다.">
   <div class="kicker">③ 후보 · 카메라</div>
   <h2>카메라 후보: 값싼 보드형은 연결이, 산업용은 가격이 걸린다</h2>
   <div class="card warn" style="display:grid;grid-template-columns:1fr 330px;gap:18px;align-items:center;padding:10px 16px">
@@ -680,103 +680,100 @@ svg .dim{fill:#aeb6c5}
   </div>
   <table class="mx" style="margin-top:8px">
     <tr><th>대표 후보</th><th>초당 120장 (비압축)</th><th>트리거 입력</th><th>무게 · 연결</th><th>가격 · 구입</th><th>판단</th></tr>
-    <tr class="pick"><td>Innomaker CAM-MIPI9281RAW-V2<br><span class="sub">OV9281 · 화소 3&nbsp;µm · 보드형</span></td><td><span class="mk ok">●</span>10&nbsp;bit, 720줄에서 137장</td><td><span class="mk ok">●</span>절연, 3.3~5&nbsp;V</td><td><span class="mk warn">▲</span>4&nbsp;g, Raspberry Pi 전용</td><td><span class="mk ok">●</span>약 6.7만 원, 국내</td><td><span class="tag ok">지금 살 대안</span></td></tr>
+    <tr class="pick"><td>Innomaker CAM-MIPI9281RAW-V2<br><span class="sub">OV9281 · 화소 3&nbsp;µm · 보드형</span></td><td><span class="mk ok">●</span>10&nbsp;bit, 720줄에서 137장</td><td><span class="mk ok">●</span>절연, 3.3~5&nbsp;V</td><td><span class="mk warn">▲</span>4&nbsp;g, Raspberry Pi 전용</td><td><span class="mk warn">▲</span>약 6.7만 원 + Raspberry Pi</td><td><span class="tag ok">안 B</span></td></tr>
     <tr><td>Innomaker CAM-IMX296Mono-GS<br><span class="sub">IMX296 · 화소 3.45&nbsp;µm · 보드형</span></td><td><span class="mk warn">▲</span>532줄 이하에서만 (계산)</td><td><span class="mk ok">●</span>절연, 3.3~5&nbsp;V</td><td><span class="mk warn">▲</span>무게 미상, Raspberry Pi 전용</td><td><span class="mk warn">▲</span>약 8.8만 원, 품절</td><td><span class="tag acc">예비</span></td></tr>
-    <tr class="pick"><td>Basler dart daA1440-220um<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 227장, 12&nbsp;bit 지원</td><td><span class="mk warn">▲</span>3.3 V만 (5&nbsp;V 불가)</td><td><span class="mk ok">●</span>15&nbsp;g 미만, USB3</td><td><span class="mk warn">▲</span>약 41만~50만 원, 납기 4주</td><td><span class="tag ok">본 측정용 1순위</span></td></tr>
-    <tr><td>FLIR Firefly S FFY-U3-16S2M<br><span class="sub">IMX296 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk warn">▲</span>약 500줄 이하에서만 (계산)</td><td><span class="mk ok">●</span>2.6~24&nbsp;V</td><td><span class="mk ok">●</span>20&nbsp;g, USB3</td><td><span class="mk warn">▲</span>약 36만 원, 재고 있음</td><td><span class="tag acc">재고 있는 차선</span></td></tr>
-    <tr><td>Allied Vision Alvium 1800 U-158m<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 131장, 12&nbsp;bit</td><td><span class="mk ok">●</span>2.0~5.5&nbsp;V</td><td><span class="mk warn">▲</span>45~65&nbsp;g, USB3</td><td><span class="mk bad">✕</span>약 58만~62만 원</td><td><span class="tag warn">값이 높음</span></td></tr>
-    <tr><td>FLIR Blackfly S BFS-U3-16S2M<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 226장</td><td><span class="mk ok">●</span>광절연 입력</td><td><span class="mk warn">▲</span>36&nbsp;g, USB3</td><td><span class="mk bad">✕</span>약 57만 원, 재고 1개</td><td><span class="tag warn">값이 높음</span></td></tr>
+    <tr><td>Basler dart daA1440-220um<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 227장, 12&nbsp;bit 지원</td><td><span class="mk warn">▲</span>3.3 V만 (5&nbsp;V 불가)</td><td><span class="mk ok">●</span>15&nbsp;g 미만, USB3</td><td><span class="mk warn">▲</span>약 41만~50만 원, 납기 4주</td><td><span class="tag warn">한도 밖</span></td></tr>
+    <tr class="pick"><td>FLIR Firefly S FFY-U3-16S2M<br><span class="sub">IMX296 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk warn">▲</span>약 500줄 이하에서만 (계산)</td><td><span class="mk ok">●</span>2.6~24&nbsp;V</td><td><span class="mk ok">●</span>20&nbsp;g, USB3</td><td><span class="mk warn">▲</span>약 36만 원, 재고 있음</td><td><span class="tag ok">안 A</span></td></tr>
+    <tr><td>Allied Vision Alvium 1800 U-158m<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 131장, 12&nbsp;bit</td><td><span class="mk ok">●</span>2.0~5.5&nbsp;V</td><td><span class="mk warn">▲</span>45~65&nbsp;g, USB3</td><td><span class="mk bad">✕</span>약 58만~62만 원</td><td><span class="tag warn">한도 밖</span></td></tr>
+    <tr><td>FLIR Blackfly S BFS-U3-16S2M<br><span class="sub">IMX273 · 화소 3.45&nbsp;µm · USB3</span></td><td><span class="mk ok">●</span>전체 화면 226장</td><td><span class="mk ok">●</span>광절연 입력</td><td><span class="mk warn">▲</span>36&nbsp;g, USB3</td><td><span class="mk bad">✕</span>약 57만 원, 재고 1개</td><td><span class="tag warn">한도 밖</span></td></tr>
   </table>
   <div class="legend" style="margin-top:6px"><span><span class="mk ok">●</span>충족</span><span><span class="mk warn">▲</span>일부 충족 또는 확인 필요</span><span><span class="mk bad">✕</span>미충족</span><span>모두 흑백, 글로벌 셔터</span></div>
   <div class="src">근거: docs/카메라-조사/research_notes (2026-11-25). 사양은 제조사 문서, 보드형 가격은 디바이스마트(부가세 포함), 산업용 가격은 DigiKey 한국 표시가에 부가세 10 %를 더한 계산. 줄 수 한계는 드라이버 상수와 제조사 표로 계산한 값이라 실측 필요.</div>
 </section>
 
 <!-- 14 카메라 추천 -->
-<section class="slide" data-notes="<b>카메라 제안입니다.</b> 본 측정용 1순위는 Basler dart입니다. 전체 화면으로 초당 227장이 나오고 15 g이 안 되며 USB3로 바로 연결됩니다. 다만 본체만 41만 원에서 50만 원이고 납기가 4주이며, 제조사 문서에 아직 양산 전이라는 표시가 있어서 구입 가능 시점을 확인해야 합니다. 그래서 먼저 6만 7천 원짜리 Innomaker 보드를 사서 촬영 절차를 확인하자는 것이 제안입니다. 이 보드는 지금 설계와 같은 센서라 배치를 바꾸지 않아도 됩니다. 걸리는 점은 Raspberry Pi와 평면 케이블이 필요하다는 것입니다.">
+<section class="slide" data-notes="<b>카메라는 두 안을 나란히 가져왔습니다.</b> 한도 120만 원이 고정이라 기술 1순위였던 Basler dart는 살 수 없습니다. 본체와 렌즈만 54만 원에서 64만 원이라 레이저에 쓸 돈이 거의 남지 않습니다. 안 A는 FLIR Firefly S를 PC에 바로 연결하는 구성입니다. 산업용이라 문서가 충실하고 재고가 있지만, 읽는 줄 수를 줄여야 초당 120장이 나옵니다. 안 B는 값싼 OV9281 보드에 Raspberry Pi를 새로 사서 붙이는 구성입니다. 9만 원에서 11만 원쯤 싸고 지금 설계를 그대로 쓰지만, 초당 120장을 빠짐없이 저장했다는 근거를 찾지 못했고 설정할 것이 많습니다. 어느 쪽으로 갈지 오늘 정했으면 합니다.">
   <div class="kicker">④ 추천 · 카메라</div>
-  <h2>카메라 제안: 본 측정은 Basler dart, 먼저 사는 것은 OV9281 보드</h2>
+  <h2>카메라는 두 안: PC에 바로 연결할 것인가, Raspberry Pi를 살 것인가</h2>
   <div class="grid g2" style="gap:16px">
     <div class="card">
-      <div class="row" style="margin-bottom:6px"><span class="tag ok">본 측정용 1순위</span><h3 style="margin:0">Basler dart daA1440-220um</h3></div>
-      <svg viewBox="0 0 520 112" width="100%" role="img" aria-label="Basler dart 카메라와 100원 동전의 실제 크기 비교">
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">안 A</span><h3 style="margin:0">FLIR Firefly S를 PC에 연결</h3></div>
+      <svg viewBox="0 0 520 112" width="100%" role="img" aria-label="FLIR Firefly S 카메라와 100원 동전의 실제 크기 비교">
         <circle cx="46" cy="56" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="53" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="70" font-size="13" text-anchor="middle" class="m">24 mm</text>
-        <rect x="124" y="10" width="93" height="93" rx="8" fill="var(--body)"/><circle cx="170.5" cy="56.5" r="24" fill="var(--metal)"/><circle cx="170.5" cy="56.5" r="14" fill="#14161c"/>
-        <text x="240" y="44" font-size="16" font-weight="700">29 × 29 × 20 mm, 15 g 미만</text><text x="240" y="66" font-size="15" class="m">센서 IMX273, 1440 × 1080 화소</text><text x="240" y="88" font-size="15" class="m">USB3, M12 또는 CS 렌즈 마운트</text>
+        <rect x="127" y="13" width="86" height="86" rx="8" fill="var(--body)"/><circle cx="170" cy="56" r="24" fill="var(--metal)"/><circle cx="170" cy="56" r="14" fill="#14161c"/>
+        <text x="240" y="44" font-size="16" font-weight="700">27 × 27 × 14.5 mm, 20 g</text><text x="240" y="66" font-size="15" class="m">센서 IMX296, 1440 × 1080 화소</text><text x="240" y="88" font-size="15" class="m">USB3로 PC에 직접 연결</text>
       </svg>
       <ul>
-        <li><b>전체 화면 초당 227장</b>, 12 bit 출력 지원, 3.3 V 신호에 바로 연결</li>
-        <li>USB3라 일반 PC와 Raspberry Pi에 모두 연결된다</li>
-        <li><b>걸리는 점:</b> 본체 약 41만~50만 원, 납기 4주, 문서에 양산 전 표시, 동작 50 °C까지</li>
+        <li><b>카메라 쪽 약 44만 원</b> (본체 35.9만, 렌즈 4.3만, 케이블 약 4만), 재고 있음</li>
+        <li>산업용이라 문서가 충실하고, 85 °C까지 견디며, 3.3 V와 5 V 신호를 모두 받는다</li>
+        <li><b>걸리는 점:</b> 읽는 줄 수를 약 400~500줄로 줄여야 초당 120장 (계산), 프린터 옆에 PC가 필요</li>
       </ul>
     </div>
     <div class="card">
-      <div class="row" style="margin-bottom:6px"><span class="tag ok">지금 살 대안</span><h3 style="margin:0">Innomaker CAM-MIPI9281RAW-V2</h3></div>
+      <div class="row" style="margin-bottom:6px"><span class="tag ok">안 B</span><h3 style="margin:0">OV9281 보드 + Raspberry Pi 구입</h3></div>
       <svg viewBox="0 0 520 112" width="100%" role="img" aria-label="Innomaker OV9281 보드와 100원 동전의 실제 크기 비교">
         <circle cx="46" cy="56" r="38.4" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="53" font-size="13" text-anchor="middle" class="m">100원 동전</text><text x="46" y="70" font-size="13" text-anchor="middle" class="m">24 mm</text>
         <rect x="120" y="5" width="102" height="102" rx="5" fill="var(--s3)"/><circle cx="171" cy="56" r="24" fill="var(--body)"/><circle cx="171" cy="56" r="13" fill="#14161c"/>
         <g fill="var(--stage)"><circle cx="128" cy="13" r="3.5"/><circle cx="214" cy="13" r="3.5"/><circle cx="128" cy="99" r="3.5"/><circle cx="214" cy="99" r="3.5"/></g>
-        <text x="240" y="44" font-size="16" font-weight="700">32 × 32 mm 보드, 4 g</text><text x="240" y="66" font-size="15" class="m">센서 OV9281, 1280 × 800 화소</text><text x="240" y="88" font-size="15" class="m">Raspberry Pi 카메라 단자, M12 렌즈</text>
+        <text x="240" y="44" font-size="16" font-weight="700">32 × 32 mm 보드, 4 g</text><text x="240" y="66" font-size="15" class="m">센서 OV9281, 1280 × 800 화소</text><text x="240" y="88" font-size="15" class="m">평면 케이블로 Raspberry Pi에 연결</text>
       </svg>
       <ul>
-        <li><b>약 6.7만 원</b>, 지금 설계(화소 3 µm, 시야 20 mm)를 그대로 쓴다</li>
-        <li>10 bit로 1280 × 720에서 <b>초당 137장</b>, 절연된 트리거 입력</li>
-        <li><b>걸리는 점:</b> Raspberry Pi와 평면 케이블이 필요, 450 nm 감도와 보드 동작 온도 미상</li>
+        <li><b>카메라 쪽 약 33만~36만 원</b> (보드 6.7만, 렌즈 4.3만, Raspberry Pi 묶음 22만~25만)</li>
+        <li>지금 설계(화소 3 µm, 시야 20 mm) 그대로, 10 bit로 초당 137장, 절연된 트리거</li>
+        <li><b>걸리는 점:</b> 초당 120장을 빠짐없이 저장한 근거가 없음, 평면 케이블은 30 cm가 넘으면 연장 부품 필요, 리눅스 설정</li>
       </ul>
     </div>
   </div>
   <div class="grid g3" style="margin-top:14px;gap:14px">
-    <div class="tile"><div class="k"><b style="color:var(--ink)">렌즈</b></div><div class="k">두 카메라 모두 M12 8 mm 렌즈를 쓴다. 약 4만~14만 원. 왜곡이 작은 렌즈는 확인한 것이 없어 교정으로 보정한다.</div></div>
-    <div class="tile"><div class="k"><b style="color:var(--ink)">배치</b></div><div class="k">화소 3.45 µm 센서는 지금 배치에서 화소당 약 18 µm가 된다. 거리를 40~45 mm로 줄이거나 10 mm 렌즈를 쓴다 (계산).</div></div>
-    <div class="tile"><div class="k"><b style="color:var(--ink)">납기가 막히면</b></div><div class="k">FLIR Firefly S: 약 36만 원, 재고 있음, 20 g. 읽는 줄 수를 줄여야 초당 120장이 나온다.</div></div>
+    <div class="tile"><div class="k"><b style="color:var(--ink)">레이저에 남는 돈</b></div><div class="k">안 A는 약 27만 원, 안 B는 약 36만~38만 원이다. Quarton(14만~19만 원)은 두 안 모두에 들어간다.</div></div>
+    <div class="tile"><div class="k"><b style="color:var(--ink)">한도 밖: Basler dart</b></div><div class="k">기술로는 가장 좋지만 본체와 렌즈가 약 54만~64만 원이다. 사면 레이저에 7만~17만 원만 남는다.</div></div>
+    <div class="tile"><div class="k"><b style="color:var(--ink)">두 안 공통</b></div><div class="k">M12 8 mm 렌즈를 쓴다. 안 A는 화소가 3.45 µm라 거리를 40~45 mm로 줄여 화소당 14~16 µm에 맞춘다 (계산).</div></div>
   </div>
-  <div class="src">근거: Basler 제품 문서(docs.baslerweb.com, 2026-11-25 확인), Innomaker 설명서 V1.4와 저장소 README(모드별 초당 장수), 디바이스마트·DigiKey 한국 상품 페이지(11-25). 렌즈: Raspberry Pi SC0949 42,900원, Edmund #69-262 123,400원(부가세 별도, 품절).</div>
+  <div class="src">근거: FLIR Firefly S 사양·프레임률 표와 DigiKey 한국 상품 페이지, Innomaker 설명서 V1.4와 README, 디바이스마트·엘레파츠의 Raspberry Pi 4·5(4GB) 묶음 가격 (모두 2026-11-25 관측, 부가세 포함 계산). 줄 수 한계는 제조사 표로 계산한 값이라 실측 필요. USB3 케이블은 3 m 잠금형 기준.</div>
 </section>
 
-
-
 <!-- 15 최종 구성과 다음 할 일 -->
-<section class="slide" data-notes="<b>마지막 장입니다.</b> 레이저와 카메라를 모두 1순위로 사면 레이저 값을 빼고도 약 113만 원이라 한도 120만 원을 넘습니다. 그래서 두 단계를 제안합니다. 먼저 시험 구성, 곧 Quarton 레이저와 OV9281 보드로 약 74만 원에서 79만 원 안에서 시작합니다. 이 구성으로 프린터 연동과 촬영, 교정 절차를 확인하고, 선 두께와 속도를 직접 잽니다. 그 결과와 MVpico 견적을 보고 레이저와 카메라 중 부족한 쪽만 본 측정용으로 올리겠습니다. 구매 전에는 학교 안전 담당 확인이 먼저입니다.">
+<section class="slide" data-notes="<b>마지막 장입니다.</b> 한도 120만 원에서 기준물과 거치대를 빼면 카메라와 레이저에 약 71만 원을 쓸 수 있습니다. 안 A는 카메라에 44만 원을 쓰고 레이저에 27만 원이 남습니다. 안 B는 카메라에 33만 원에서 36만 원을 쓰고 레이저에 36만 원에서 38만 원이 남습니다. Quarton 레이저는 두 안 모두에 들어가고, MVpico는 견적이 남는 돈 안에 들어올 때만 살 수 있습니다. 그래서 견적을 먼저 요청하고, 오늘 카메라 구성을 정한 뒤, 견적 결과로 레이저를 정하겠습니다. 구매 전에는 학교 안전 담당 확인이 먼저입니다.">
   <div class="kicker">④ 추천 · 정리</div>
-  <h2>제안: 시험 구성으로 시작하고, 부족한 쪽만 본 측정용으로 올린다</h2>
+  <h2>한도 120만 원 안의 두 구성: 카메라 연결 방식이 레이저 예산을 정한다</h2>
   <div class="grid flex1" style="grid-template-columns:1.2fr .8fr;gap:22px;align-items:start">
     <div class="card">
-      <h3>측정 장비 예산 한도 약 120만 원 (프린터 본체 제외)</h3>
+      <h3>측정 장비 예산 한도 120만 원 (프린터 본체 제외, 고정)</h3>
       <div class="legend" style="margin:4px 0 2px;flex-wrap:wrap;gap:14px">
         <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--line)"/></svg> 기준물 · 개조</span>
-        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s3)"/></svg> 카메라 · 렌즈</span>
+        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s3)"/></svg> 카메라 쪽</span>
         <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s2)"/></svg> 거치대 · 배선</span>
-        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect width="14" height="14" rx="3" fill="var(--s1)"/></svg> 레이저</span>
+        <span><svg width="14" height="14" style="display:inline;vertical-align:-2px"><rect x="1" y="1" width="12" height="12" rx="3" fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="3 2"/></svg> 레이저에 남는 돈</span>
       </div>
-      <svg viewBox="0 0 680 286" width="100%" role="img" aria-label="시험 구성은 약 74만~79만 원, 본 측정 구성은 레이저를 빼고 약 113만 원으로 한도 120만 원에 닿는다">
-        <line x1="572" y1="18" x2="572" y2="270" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
+      <svg viewBox="0 0 680 286" width="100%" role="img" aria-label="안 A는 카메라 쪽 약 44만 원에 레이저 약 27만 원, 안 B는 카메라 쪽 약 33만~36만 원에 레이저 약 36만~38만 원">
+        <line x1="572" y1="18" x2="572" y2="262" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/>
         <text x="578" y="30" font-size="15" style="fill:var(--bad)" font-weight="700">한도 120만</text>
-        <text x="20" y="52" font-size="17" font-weight="700">시험 구성: Quarton 520 nm + OV9281 보드</text>
+        <text x="20" y="52" font-size="17" font-weight="700">안 A: FLIR Firefly S를 PC에 연결</text>
         <rect x="20" y="64" width="154" height="36" rx="4" fill="var(--line)"><title>기준물 · 개조 약 34만 원</title></rect>
-        <rect x="176" y="64" width="49" height="36" rx="4" fill="var(--s3)"><title>카메라 6.7만 + 렌즈 4.3만 원</title></rect>
-        <rect x="227" y="64" width="67" height="36" rx="4" fill="var(--s2)"><title>거치대 · 배선 15만 원 (추정)</title></rect>
-        <rect x="296" y="64" width="74" height="36" rx="4" fill="var(--s1)"><title>Quarton 약 14만~19만 원</title></rect>
-        <g font-size="15" text-anchor="middle"><text x="97" y="120">34</text><text x="200" y="120">11</text><text x="260" y="120">15</text><text x="333" y="120">14~19</text></g>
-        <text x="384" y="88" font-size="18" font-weight="800">약 74만~79만 원</text>
-        <text x="20" y="176" font-size="17" font-weight="700">본 측정 구성: MVpico 450 nm + Basler dart</text>
-        <rect x="20" y="188" width="154" height="36" rx="4" fill="var(--line)"><title>기준물 · 개조 약 34만 원</title></rect>
-        <rect x="176" y="188" width="291" height="36" rx="4" fill="var(--s3)"><title>dart 약 50만 + 렌즈 약 14만 원</title></rect>
-        <rect x="469" y="188" width="67" height="36" rx="4" fill="var(--s2)"><title>거치대 · 배선 15만 원 (추정)</title></rect>
-        <rect x="538" y="188" width="120" height="36" rx="4" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-dasharray="7 5"><title>MVpico 가격 미상</title></rect>
-        <g font-size="15" text-anchor="middle"><text x="97" y="244">34</text><text x="321" y="244">64</text><text x="502" y="244">15</text><text x="628" y="244">레이저 값 미상</text></g>
-        <text x="20" y="272" font-size="16" font-weight="700">레이저를 빼고도 약 113만 원: 레이저를 더하면 한도를 넘는다</text>
+        <rect x="176" y="64" width="203" height="36" rx="4" fill="var(--s3)"><title>Firefly S 35.9만 + 렌즈 4.3만 + 케이블 약 4만 원</title></rect>
+        <rect x="381" y="64" width="67" height="36" rx="4" fill="var(--s2)"><title>거치대 · 배선 15만 원 (추정)</title></rect>
+        <rect x="451" y="65" width="120" height="34" rx="4" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-dasharray="7 5"><title>레이저에 남는 돈 약 27만 원</title></rect>
+        <g font-size="15" text-anchor="middle"><text x="97" y="120">34</text><text x="277" y="120">44</text><text x="414" y="120">15</text><text x="511" y="120" font-weight="700">레이저 27</text></g>
+        <text x="20" y="172" font-size="17" font-weight="700">안 B: OV9281 보드 + Raspberry Pi 구입</text>
+        <rect x="20" y="184" width="154" height="36" rx="4" fill="var(--line)"><title>기준물 · 개조 약 34만 원</title></rect>
+        <rect x="176" y="184" width="158" height="36" rx="4" fill="var(--s3)"><title>보드 6.7만 + 렌즈 4.3만 + Raspberry Pi 묶음 22만~25만 원</title></rect>
+        <rect x="336" y="184" width="67" height="36" rx="4" fill="var(--s2)"><title>거치대 · 배선 15만 원 (추정)</title></rect>
+        <rect x="406" y="185" width="165" height="34" rx="4" fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-dasharray="7 5"><title>레이저에 남는 돈 약 36만~38만 원</title></rect>
+        <g font-size="15" text-anchor="middle"><text x="97" y="240">34</text><text x="255" y="240">33~36</text><text x="369" y="240">15</text><text x="488" y="240" font-weight="700">레이저 36~38</text></g>
+        <text x="20" y="276" font-size="16" font-weight="700">Quarton(14~19)은 두 안 모두 가능. MVpico는 견적이 남는 돈 안일 때만.</text>
       </svg>
-      <p class="small muted">단위 만 원. 시험 구성에는 Raspberry Pi가 따로 필요하다.</p>
+      <p class="small muted">단위 만 원, 부가세 포함. 거치대 값은 추정이고 MVpico 가격은 아직 모른다.</p>
     </div>
     <div>
       <div class="step"><span class="num">1</span><div><div class="t">학교 안전 담당 확인</div><div class="d">레이저 등급별 요구 사항과 수입 부품 인증</div></div></div>
-      <div class="step"><span class="num">2</span><div><div class="t">MVpico 견적과 등급 서류 요청</div><div class="d">LASER COMPONENTS에 문의, 비용 없음</div></div></div>
-      <div class="step"><span class="num">3</span><div><div class="t">시험 구성 구매</div><div class="d">Quarton 레이저, OV9281 보드, M12 8 mm 렌즈</div></div></div>
-      <div class="step"><span class="num">4</span><div><div class="t">받은 뒤 직접 잰다</div><div class="d">선 두께, 초당 120장과 트리거, 헤드 위 케이블, 온도</div></div></div>
-      <div class="step"><span class="num">5</span><div><div class="t">본 측정 구성과 예산 결정</div><div class="d">시험 결과와 견적을 보고 부족한 쪽만 올린다</div></div></div>
-      <div class="card warn" style="margin-top:8px;padding:10px 14px"><p><b>결정이 필요한 것:</b> 두 1순위를 모두 사면 한도를 넘는다. 한도를 올릴지, 한쪽만 올릴지 정해야 한다.</p></div>
+      <div class="step"><span class="num">2</span><div><div class="t">MVpico 견적과 등급 서류 요청</div><div class="d">LASER COMPONENTS에 문의, 비용 없음, 기한 2주</div></div></div>
+      <div class="step"><span class="num">3</span><div><div class="t">카메라 구성 결정과 구매</div><div class="d">안 A 또는 안 B, 렌즈와 케이블 포함</div></div></div>
+      <div class="step"><span class="num">4</span><div><div class="t">카메라부터 직접 확인</div><div class="d">초당 120장, 트리거, 헤드 위 케이블, 온도</div></div></div>
+      <div class="step"><span class="num">5</span><div><div class="t">견적 결과로 레이저 결정</div><div class="d">남는 돈 안이면 MVpico, 넘으면 Quarton</div></div></div>
+      <div class="card warn" style="margin-top:8px;padding:10px 14px"><p><b>오늘 정할 것:</b> 카메라를 PC에 바로 연결할지(안 A), Raspberry Pi를 사서 붙일지(안 B).</p></div>
     </div>
   </div>
-  <div class="src">근거: 기준물 30.65만 + 개조 3.25만 원(docs/프린터-펌웨어-선정.md 8절), 거치대 · 배선 15만 원은 M54.md의 추정. 카메라와 렌즈는 부가세 포함 계산(dart S-mount 50.0만 + Edmund 렌즈 13.6만, OV9281 보드 6.7만 + SC0949 렌즈 4.3만). 레이저는 2026-11-04, 카메라는 11-25 관측값.</div>
+  <div class="src">근거: 기준물 30.65만 + 개조 3.25만 원(docs/프린터-펌웨어-선정.md 8절), 거치대 · 배선 15만 원은 M54.md의 추정. 안 A = Firefly S 35.9만 + 렌즈 4.3만 + USB3 케이블 약 4만. 안 B = 보드 6.7만 + 렌즈 4.3만 + Raspberry Pi 4 또는 5(4GB) 묶음 22.3만~24.5만. 2026-11-25 관측값, 부가세 포함 계산.</div>
 </section>
 
 </div></div>
