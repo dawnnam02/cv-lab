@@ -32,6 +32,17 @@ function slideSvgs(htmlPath) {
   return out;
 }
 
+// 이름(data-fig)이 붙은 그림을 이름별로 돌려준다. PPT는 장 번호가 아니라 이 이름으로 그림을 찾는다.
+function namedSvgs(htmlPath) {
+  const html = fs.readFileSync(htmlPath, "utf8");
+  const out = {};
+  for (const m of html.matchAll(/<svg[^>]*data-fig="([\w-]+)"[^>]*>[\s\S]*?<\/svg>/g)) {
+    if (out[m[1]]) throw new Error(`그림 이름이 겹침: ${m[1]}`);
+    out[m[1]] = m[0];
+  }
+  return out;
+}
+
 // 발표 노트(data-notes)를 장 번호별로 돌려준다. 굵게 표시는 뺀다.
 function slideNotes(htmlPath) {
   const html = fs.readFileSync(htmlPath, "utf8");
@@ -84,4 +95,4 @@ async function convert(svg, scale = 3) {
   return { png: "image/png;base64," + buf.toString("base64"), labels, vw, vh };
 }
 
-module.exports = { PAL, slideSvgs, slideNotes, convert };
+module.exports = { PAL, slideSvgs, slideNotes, namedSvgs, convert };

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PPT 발표자료를 다시 만든다. 그림과 발표 노트는 옆 폴더의 HTML 발표자료에서 가져온다.
+# PPT 발표자료를 다시 만든다. 그림은 옆 폴더의 HTML 발표자료에서 이름(data-fig)으로 가져온다.
 # 사용: NODE_MODULES=<node_modules 경로> SKILL_DIR=<pptx 스킬 경로> BUILD_DIR=<OneDrive 밖 임시 폴더> sh make.sh
 # node_modules에는 pptxgenjs, react, react-dom, react-icons, sharp가 있어야 한다.
 #
