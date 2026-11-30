@@ -417,27 +417,32 @@ async function main() {
 
   // ══ 레이저 조건 ═══════════════════════════════════════════
   pres.addSection({ title: TABS[1] });
-  // ── 레이저 선 용어 ──
+  // ── 선을 그리는 방식 ──
   {
-    const s = tab(1, "레이저 조건 · 먼저 알아 둘 말", "레이저 선에 관한 말", "조건을 보기 전에 레이저 선에 관한 말 네 가지를 먼저 짚겠습니다. 우리가 쓰는 선 레이저는 점이 아니라 한 줄로 퍼지는 레이저라서, 표면에 빛으로 선 하나를 그립니다. 선 두께는 그 선의 폭입니다. 퍼짐각은 빛이 부채꼴로 퍼지는 각도로, 클수록 선이 길어집니다. 휨은 곧아야 할 선이 살짝 굽은 정도인데, 휜 만큼 높이가 틀어져 보입니다.");
-    const LF = require("./figs_lines.js");
+    const s = tab(1, "레이저 조건 · 선을 그리는 방식", "레이저가 선을 그리는 방식", "조건을 보기 전에, 선 레이저가 어떻게 표면에 선을 그리는지 보겠습니다. 안에 있는 레이저 다이오드는 작은 점 모양의 빛을 냅니다. 이 빛을 초점 렌즈가 모아서, 정한 거리에서 가장 가늘어지게 합니다. 여기서 선 두께가 정해집니다. 이어서 원통형 렌즈가 빛을 한쪽 방향으로만 펼쳐 부채꼴로 만드는데, 이 펼쳐진 각도가 퍼짐각입니다. 이 부채꼴이 표면에 닿으면 선 한 줄이 그려집니다. 렌즈가 조금이라도 비뚤면 선이 휘는데, 이것이 뒤에서 볼 휨입니다.");
+    const HF = require("./figs_how.js");
+    const f = await convert(HF.how);
+    const lw = 5.0, h = BB - BT;
+    card(s, MX, BT, lw, h, "선 레이저 구조 그림");
+    const fw = (h - 0.3) * f.vw / f.vh;
+    placeFig(s, f, MX + (lw - fw) / 2, BT + 0.15, fw, { alt: "레이저 다이오드의 빛이 초점 렌즈와 원통형 렌즈를 지나 부채꼴로 펼쳐져 표면에 선 한 줄을 그리는 그림", minPt: 13, maxPt: 14 });
+    const rx = MX + lw + 0.2, rw = CW - lw - 0.2;
+    card(s, rx, BT, rw, h, "선을 그리는 순서");
     const items = [
-      ["선 레이저", LF.line, "점이 아니라 한 줄로\n퍼지는 레이저.\n표면에 빛으로\n선 하나를 그림"],
-      ["선 두께", LF.width, "선의 폭.\n사진에서 몇 칸에\n걸쳐 찍히는지로 봄"],
-      ["퍼짐각", LF.fan, "빛이 부채꼴로\n퍼지는 각도.\n클수록 선이 길어짐"],
-      ["휨", LF.bend, "곧아야 할 선이\n살짝 굽은 정도.\n휜 만큼 높이가\n틀어져 보임"],
+      ["레이저 다이오드가 빛을 냄", "작은 점 모양의 빛", ""],
+      ["초점 렌즈가 빛을 모음", "정한 거리에서 빛이 가장 가늘어짐", "선 두께"],
+      ["원통형 렌즈가 빛을 펼침", "한쪽 방향으로만 펼쳐 부채꼴이 됨", "퍼짐각"],
+      ["표면에 선 한 줄이 그려짐", "렌즈가 비뚤면 선이 휨", "휨"],
     ];
-    const gap = 0.2, w = (CW - 3 * gap) / 4, h = BB - BT;
-    for (let i = 0; i < items.length; i++) {
-      const [t, svg, d] = items[i];
-      const x = MX + i * (w + gap);
-      card(s, x, BT, w, h, t);
-      tx(s, t, { x: x + 0.25, y: BT + 0.18, w: w - 0.5, h: 0.42, fontSize: 19, bold: true, color: C.text2, valign: "middle" });
-      const f = await convert(svg);
-      const fh = placeFig(s, f, x + 0.2, BT + 0.7, w - 0.4, { alt: `${t} 그림`, minPt: 12, maxPt: 13 });
-      tx(s, d, { x: x + 0.25, y: BT + 0.95 + fh, w: w - 0.5, h: h - 1.05 - fh, fontSize: 16 });
-    }
-    source(s, "레이저 조사 보고서(2026-11-03)와 후보 전수 조사(11-04)에서 쓴 말을 풀어 씀");
+    const gap = 1.08, y0 = BT + 0.3;
+    items.forEach(([t, d, tag], i) => {
+      const y = y0 + i * gap;
+      numDot(s, i + 1, rx + 0.35, y + 0.04, 0.42);
+      tx(s, t, { x: rx + 0.95, y, w: rw - 2.6, h: 0.46, fontSize: 18, bold: true, color: C.text2, valign: "middle" });
+      tx(s, d, { x: rx + 0.95, y: y + 0.48, w: rw - 2.6, h: 0.42, fontSize: 16, color: C.accent5, valign: "middle" });
+      if (tag) pill(s, tag, rx + rw - 1.55, y + 0.25, 1.2, 0.38, { fontSize: 14 });
+    });
+    source(s, "선 레이저 모듈의 일반 구조(레이저 다이오드 · 초점 렌즈 · 선을 만드는 렌즈), 레이저 조사 보고서(2026-11-03)");
   }
   // ── 파장 ──
   {
