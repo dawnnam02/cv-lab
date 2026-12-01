@@ -555,135 +555,167 @@ async function main() {
 
   // ══ 카메라 조건 ═══════════════════════════════════════════
   pres.addSection({ title: TABS[2] });
+  // 카메라 조건 장의 오른쪽 설명: 무엇인가 · 왜 필요한가 · 우리 조건
+  const explain = (s, x, y, w, h, what, why, cond, sub) => {
+    const h1 = 1.25, h2 = 1.35, h3 = h - h1 - h2 - 0.4;
+    [["무엇인가", what, h1, y], ["왜 필요한가", why, h2, y + h1 + 0.2]].forEach(([k, t, hh, yy]) => {
+      card(s, x, yy, w, hh, k);
+      tx(s, k, { x: x + 0.28, y: yy + 0.12, w: w - 0.56, h: 0.34, fontSize: 14, bold: true, color: C.accent3, valign: "middle" });
+      tx(s, t, { x: x + 0.28, y: yy + 0.48, w: w - 0.56, h: hh - 0.56, fontSize: 15.5, color: C.text1 });
+    });
+    const y3 = y + h1 + h2 + 0.4;
+    card(s, x, y3, w, h3, "우리 조건", TINT);
+    tx(s, "우리 조건", { x: x + 0.28, y: y3 + 0.12, w: w - 0.56, h: 0.34, fontSize: 14, bold: true, color: C.accent4, valign: "middle" });
+    tx(s, cond, { x: x + 0.28, y: y3 + 0.48, w: w - 0.56, h: 0.8, fontSize: 18, bold: true, color: C.text2, valign: "middle" });
+    tx(s, sub, { x: x + 0.28, y: y3 + 1.3, w: w - 0.56, h: h3 - 1.38, fontSize: 13.5, color: C.accent5, valign: "middle" });
+  };
+  const LW = 6.7, RX = MX + LW + 0.2, RW = CW - LW - 0.2, HH = BB - BT;
+
   // ── 화소와 시야 ──
   {
-    const s = tab(2, "카메라 조건 ① 화소와 시야", "화소와 시야", "카메라 조건은 화소, 속도, 밝기, 신호 연결, 렌즈 순으로 보겠습니다. 먼저 화소입니다. 센서의 화소 한 칸 한 칸이 표면을 재는 눈금이 됩니다. 시야 20 mm를 가로 1280칸으로 나누면 한 칸이 표면에서 16 µm입니다. 그래서 가로 1280에서 1920 화소, 화소 크기 2.5에서 3.45 µm인 센서가 맞습니다.");
-    const lw = 7.5, h = BB - BT;
-    card(s, MX, BT, lw, h, "센서와 시야 그림");
-    dotHead(s, MX + 0.3, BT + 0.18, lw - 0.6, "화소 한 칸이 표면을 재는 눈금이 됨");
-    placeFig(s, fig.space, MX + 0.3, BT + 0.68, lw - 0.6, {
+    const s = tab(2, "카메라 조건 ① 화소", "화소: 사진의 눈금", "이제 카메라 조건입니다. 화소, 속도, 밝기, 신호 연결, 렌즈 다섯 가지를 차례로 보겠습니다. 먼저 화소입니다. 화소는 사진을 이루는 작은 칸이고, 한 칸이 표면에서 보는 크기가 곧 눈금이 됩니다. 시야 20 mm를 가로 1280칸으로 나누면 한 칸이 16 µm입니다. 눈금이 작을수록 작은 높이 차이까지 잴 수 있어서, 가로 1280에서 1920칸, 화소 크기 2.5에서 3.45 µm인 카메라가 맞습니다.");
+    card(s, MX, BT, LW, HH, "센서와 시야 그림");
+    dotHead(s, MX + 0.3, BT + 0.18, LW - 0.6, "화소 한 칸이 표면을 재는 눈금");
+    placeFig(s, fig.space, MX + 0.3, BT + 0.75, LW - 0.6, {
       alt: "센서 1280 × 800 화소가 렌즈를 거쳐 표면 20.2 × 12.6 mm를 찍는 그림",
       rename: { "표면에서 한 번에 보는 넓이 (시야)": "한 번에 찍는 넓이 (시야)", "높이로는 31.6 µm": "높이로는 약 32 µm", "센서와 시야는": "", "같은 축척": "" },
     });
-    tx(s, "시야 20 mm ÷ 가로 1280칸 = 한 칸에 16 µm", { x: MX + 0.3, y: BT + h - 0.6, w: lw - 0.6, h: 0.45, fontSize: 16, valign: "middle" });
-    infoCards(s, MX + lw + 0.2, BT, CW - lw - 0.2, h, [
-      ["가로 화소 수", "시야 20 mm를 14~16 µm 눈금으로 나눔", "1280~1920 화소"],
-      ["화소 크기", "작을수록 세밀하지만 받는 빛이 줄어듦", "2.5~3.45 µm"],
-      ["화소가 3.45 µm라면", "지금 거리로는 한 칸이 18 µm로 커짐 (계산)", "거리를 40~45 mm로"],
-    ], { fs: 14.5 });
+    tx(s, "시야 20 mm ÷ 가로 1280칸 = 한 칸에 16 µm", { x: MX + 0.3, y: BB - 0.75, w: LW - 0.6, h: 0.5, fontSize: 17, bold: true, color: C.text2, valign: "middle" });
+    explain(s, RX, BT, RW, HH,
+      "사진을 이루는 작은 칸.\n한 칸이 표면에서 보는 크기가 눈금이 됨",
+      "눈금이 작을수록\n더 작은 높이 차이까지 잴 수 있음",
+      "가로 1280~1920칸\n화소 크기 2.5~3.45 µm",
+      "시야 20 mm를 한 칸 약 16 µm로 나눔");
     source(s, "M54 구성 문서, 카메라 청사진 B4, 카메라 조사 노트(2026-11-25)의 계산");
   }
   // ── 속도와 노출 ──
   {
-    const s = tab(2, "카메라 조건 ② 속도와 노출", "찍는 속도와 노출 시간", "다음은 속도입니다. 헤드가 움직이는 동안 찍기 때문에, 모든 화소를 한꺼번에 찍는 글로벌 셔터가 꼭 필요합니다. 헤드가 초속 2.4 mm로 움직이고 20 µm마다 한 장을 찍으니 초당 120장이 필요합니다. 한 장을 찍는 동안 헤드가 많이 움직이면 선이 번지므로 노출은 2 ms 이하로 합니다. 선은 화면 일부에서만 움직이니, 그 부분만 찍으면 느린 센서로도 초당 120장을 맞출 수 있습니다.");
-    const lw = 6.5, h = BB - BT;
-    card(s, MX, BT, lw, h, "시간 그림");
-    dotHead(s, MX + 0.3, BT + 0.18, lw - 0.6, "초당 120장, 노출은 2 ms 이하");
-    const fh = placeFig(s, fig.time, MX + 0.3, BT + 0.8, lw - 0.6, { alt: "8.3 ms마다 사진 한 장을 찍고 그중 2 ms만 노출하는 시간 그림", minPt: 11 });
-    tx(s, bullets([
-      "헤드 속도 2.4 mm/s ÷ 20 µm = 초당 120장",
-      "찍는 동안 헤드는 5 µm 넘게 움직이지 않아야 함",
-      "노출은 자동으로 두지 않고 직접 정함",
-    ], { gap: 7 }), { x: MX + 0.3, y: BT + 1.05 + fh, w: lw - 0.6, h: h - 1.15 - fh, fontSize: 16 });
-    const cx = MX + lw + 0.2, cw = CW - lw - 0.2, ch = (h - 0.2) / 2, fw = 2.3, tx0 = cx + fw + 0.45, tw = cw - fw - 0.6;
-    card(s, cx, BT, cw, ch, "글로벌 셔터");
-    placeFig(s, fig.shutter, cx + 0.2, BT + (ch - fw * 0.6) / 2, fw, { alt: "롤링 셔터는 움직이는 물체가 기울어 찍히고 글로벌 셔터는 그대로 찍힘", minPt: 10.5, maxPt: 11 });
-    tx(s, "글로벌 셔터", { x: tx0, y: BT + 0.3, w: tw - 0.8, h: 0.36, fontSize: 16, bold: true, color: C.text2, valign: "middle" });
-    pill(s, "필수", cx + cw - 0.9, BT + 0.33, 0.7, 0.3, { fontSize: 12 });
-    tx(s, "모든 화소를 한꺼번에 찍음.\n롤링 셔터는 움직이는\n물체가 기울어 찍힘", { x: tx0, y: BT + 0.85, w: tw, h: ch - 0.95, fontSize: 14.5 });
-    const y2 = BT + ch + 0.2;
-    card(s, cx, y2, cw, ch, "필요한 부분만 찍기");
-    placeFig(s, fig.roi, cx + 0.2, y2 + (ch - fw * 240 / 360) / 2, fw, { alt: "센서 800줄 가운데 레이저 선이 움직이는 약 250줄만 찍는 그림", minPt: 10.5, maxPt: 11, rename: { "읽는 줄: 약 253줄": "찍는 줄: 약 250줄" } });
-    tx(s, "필요한 부분만 찍기", { x: tx0, y: y2 + 0.3, w: tw, h: 0.36, fontSize: 16, bold: true, color: C.text2, valign: "middle" });
-    tx(s, "선은 800줄 중\n약 250줄 안에서만 움직임.\n이 부분만 찍으면 느린\n센서도 초당 120장", { x: tx0, y: y2 + 0.8, w: tw, h: ch - 0.88, fontSize: 14.5 });
-    source(s, "M54 구성 문서, 카메라 청사진 B4(글로벌 셔터, 노출 중 이동 한도), Innomaker README, FLIR 자료로 계산");
+    const s = tab(2, "카메라 조건 ② 속도", "속도: 움직이면서 찍기", "다음은 속도입니다. 헤드가 움직이는 동안 찍기 때문에, 1초에 몇 장을 찍는지와 한 장을 얼마나 빨리 찍는지가 중요합니다. 20 µm마다 한 장씩 찍으려면 초당 120장이 필요하고, 한 장을 찍는 동안 선이 번지지 않으려면 노출은 2 ms 이하여야 합니다. 그리고 모든 칸을 한꺼번에 찍는 글로벌 셔터여야 움직이는 장면이 기울지 않습니다. 센서가 조금 느리면 선이 있는 부분만 찍어서 속도를 맞출 수 있습니다.");
+    card(s, MX, BT, LW, HH, "시간 그림");
+    dotHead(s, MX + 0.3, BT + 0.18, LW - 0.6, "20 µm마다 한 장, 한 장은 2 ms 안에");
+    placeFig(s, fig.time, MX + 0.3, BT + 0.65, LW - 0.6, { alt: "8.3 ms마다 사진 한 장을 찍고 그중 2 ms만 노출하는 시간 그림", minPt: 11.5 });
+    const my = BT + 2.75, mw = 2.4;
+    placeFig(s, fig.shutter, MX + 0.45, my, mw, { alt: "롤링 셔터는 움직이는 물체가 기울어 찍히고 글로벌 셔터는 그대로 찍힘", minPt: 11, maxPt: 11.5 });
+    tx(s, "글로벌 셔터는 움직여도\n기울지 않게 찍힘", { x: MX + 0.3, y: my + 1.5, w: 2.9, h: 0.6, fontSize: 13.5, color: C.accent5, align: "center" });
+    placeFig(s, fig.roi, MX + 3.75, my, 2.25, { alt: "센서 800줄 가운데 레이저 선이 있는 약 250줄만 찍는 그림", minPt: 11, maxPt: 11.5, rename: { "읽는 줄: 약 253줄": "찍는 줄: 약 250줄" } });
+    tx(s, "선이 있는 부분만 찍으면\n더 빨리 찍을 수 있음", { x: MX + 3.45, y: my + 1.5, w: 2.9, h: 0.6, fontSize: 13.5, color: C.accent5, align: "center" });
+    explain(s, RX, BT, RW, HH,
+      "1초에 찍는 사진 수와\n한 장을 찍는 시간(노출)",
+      "헤드가 움직이며 찍으므로 느리면 빈 곳이\n생기고, 노출이 길면 선이 번짐",
+      "초당 120장, 노출 2 ms 이하\n글로벌 셔터",
+      "글로벌 셔터: 모든 칸을 한꺼번에 찍는 방식");
+    source(s, "M54 구성 문서(헤드 2.4 mm/s, 20 µm 간격), 카메라 청사진 B4, Innomaker README, FLIR 자료로 계산");
   }
   // ── 밝기 ──
   {
-    const s = tab(2, "카메라 조건 ③ 밝기", "밝기 표현과 흑백 센서", "셋째는 밝기입니다. 파란 레이저를 모든 화소가 받아야 하니 흑백 센서가 꼭 필요합니다. 컬러 센서는 파란빛을 받는 화소가 네 칸 중 한 칸뿐입니다. 또 검은 PLA에서는 선이 아주 어둡게 찍히는데, 8비트로 저장하면 밝기가 13단계밖에 안 남고 12비트면 205단계가 남습니다. 그래서 압축하지 않은 10에서 12비트 영상을 내보내는 카메라가 조건입니다.");
-    const h = 3.95, w1 = 7.4, w2 = CW - w1 - 0.2;
-    card(s, MX, BT, w1, h, "밝기 단계 그림");
-    dotHead(s, MX + 0.3, BT + 0.18, w1 - 0.6, "어두운 선일수록 밝기를 여러 단계로 저장해야 함");
-    const bh = placeFig(s, fig.bits, MX + 0.5, BT + 0.8, w1 - 1.0, {
+    const s = tab(2, "카메라 조건 ③ 밝기", "밝기: 어두운 선도 또렷하게", "셋째는 밝기입니다. 카메라는 밝기를 몇 단계로 나눠 저장하는데, 이것을 비트 수라고 합니다. 검은 PLA에서는 레이저 선이 아주 어둡게 찍혀서, 8비트로는 13단계밖에 안 남고 12비트면 205단계가 남습니다. 단계가 많아야 선의 중심을 정확히 찾을 수 있습니다. 또 컬러 센서는 파란빛을 네 칸 중 한 칸만 받으니 흑백 센서여야 합니다.");
+    card(s, MX, BT, LW, HH, "밝기 그림");
+    dotHead(s, MX + 0.3, BT + 0.18, LW - 0.6, "어두운 선은 밝기를 여러 단계로 저장해야 함");
+    const bw = 5.2, bh = placeFig(s, fig.bits, MX + (LW - bw) / 2, BT + 0.6, bw, {
       alt: "어두운 레이저 선을 8비트는 13단계, 12비트는 205단계로 저장하는 그림",
-      rename: { "8 bit": "8비트", "12 bit": "12비트", "밝기 눈금이 성김": "밝기 칸이 듬성듬성함", "밝기 눈금이 촘촘함": "밝기 칸이 촘촘함", "13단계로 기록": "13단계로 저장", "205단계로 기록": "205단계로 저장" },
-      minPt: 14,
+      rename: { "8 bit": "8비트", "12 bit": "12비트", "밝기 눈금이 성김": "", "밝기 눈금이 촘촘함": "", "13단계로 기록": "13단계", "205단계로 기록": "205단계" },
+      minPt: 14, maxPt: 15,
     });
-    tx(s, "검은 PLA처럼 선이 아주 어두울 때(최대 밝기의 5 %) 저장되는 단계 수 (계산)", { x: MX + 0.3, y: BT + 0.95 + bh, w: w1 - 0.6, h: h - 1.05 - bh, fontSize: 15, color: C.accent5, valign: "middle" });
-    const x3 = MX + w1 + 0.2;
-    card(s, x3, BT, w2, h, "흑백 센서");
-    tx(s, "흑백 센서", { x: x3 + 0.3, y: BT + 0.18, w: w2 - 1.3, h: 0.38, fontSize: 17, bold: true, color: C.text2, valign: "middle" });
-    pill(s, "필수", x3 + w2 - 1.0, BT + 0.22, 0.7, 0.3, { fontSize: 12 });
-    const mw = 3.0, mh = placeFig(s, fig.mono, x3 + (w2 - mw) / 2, BT + 0.75, mw, { alt: "컬러 센서는 파란빛을 받는 화소가 네 칸 중 한 칸이고 흑백 센서는 모든 칸이 빛을 받음", minPt: 12 });
-    tx(s, "컬러 센서는 파란빛을 받는 화소가\n4칸 중 1칸뿐이라 흐리고 어둡게 찍힘", { x: x3 + 0.3, y: BT + 0.95 + mh, w: w2 - 0.6, h: h - 1.05 - mh, fontSize: 15, valign: "middle" });
-    strip(s, "조건", "압축하지 않은 10~12비트 영상, 노출과 밝기는 직접 설정", { y: BT + h + 0.2, h: BB - BT - h - 0.2, fs: 16 });
+    tx(s, "선이 아주 어두울 때 저장되는 밝기 단계 (계산)", { x: MX + 0.3, y: BT + 0.7 + bh, w: LW - 0.6, h: 0.36, fontSize: 13.5, color: C.accent5, align: "center", valign: "middle" });
+    const my = BT + 1.25 + bh, mw = 2.4;
+    placeFig(s, fig.mono, MX + 0.5, my, mw, { alt: "컬러 센서는 파란빛을 받는 화소가 네 칸 중 한 칸이고 흑백 센서는 모든 칸이 빛을 받음", minPt: 13, maxPt: 13, rename: { "컬러: 4칸 중 1칸": "컬러", "흑백: 모든 칸": "흑백" } });
+    tx(s, "컬러 센서는 파란빛을\n4칸 중 1칸만 받음\n→ 흑백 센서가 필요", { x: MX + 3.2, y: my + 0.05, w: LW - 3.5, h: 1.3, fontSize: 15.5, color: C.text2, valign: "middle" });
+    explain(s, RX, BT, RW, HH,
+      "밝기를 몇 단계로 나눠 저장하는지(비트 수)\n와 센서 종류(흑백 · 컬러)",
+      "검은 PLA에서는 선이 어두워서,\n단계가 적으면 선의 중심을 정확히 못 찾음",
+      "흑백 센서\n압축 없는 10~12비트",
+      "검은 PLA일 때: 8비트 13단계, 12비트 205단계");
     source(s, "카메라 청사진 B4(흑백 센서, 비트 수), 카메라 조사 노트(2026-11-25). 단계 수는 계산");
   }
   // ── 신호 연결 ──
   {
-    const s = tab(2, "카메라 조건 ④ 신호 연결", "프린터 신호와 영상 전송", "넷째는 프린터와 박자를 맞추는 일과 영상을 보내는 길입니다. 프린터가 20 µm마다 신호를 보내면 카메라가 신호 하나에 한 장씩 찍어야, 사진마다 헤드가 어디 있었는지 알 수 있습니다. 그리고 압축하지 않은 영상을 초당 120장 보내려면 초당 123 MB가 필요한데, USB 2.0은 60 MB까지밖에 못 보냅니다. 처음에 생각했던 USB 카메라를 쓸 수 없는 이유입니다.");
-    const lw = 5.6, h = BB - BT;
-    card(s, MX, BT, lw, h, "트리거 그림");
-    dotHead(s, MX + 0.3, BT + 0.18, lw - 0.6, "프린터 신호에 맞춰 찍기 (트리거)");
-    const fh = placeFig(s, fig.trig, MX + 0.6, BT + 0.7, lw - 1.2, { alt: "프린터가 보내는 신호마다 사진을 한 장씩 찍는 시간 그림", maxPt: 13 });
-    tx(s, bullets([
-      "신호 하나에 사진 한 장을 찍어\n사진마다 헤드 위치를 앎",
-      "프린터 신호가 3.3 V라서\n이 전압을 받을 수 있어야 함",
-    ], { gap: 6 }), { x: MX + 0.3, y: BT + 0.85 + fh, w: lw - 0.6, h: h - 0.95 - fh, fontSize: 15.5 });
-    const cx = MX + lw + 0.2, cw = CW - lw - 0.2;
-    card(s, cx, BT, cw, h, "전송량 그림");
-    dotHead(s, cx + 0.3, BT + 0.18, cw - 0.6, "압축 없이 보내려면 USB 3.0이나 전용 단자");
-    const uh = placeFig(s, fig.usb, cx + 0.4, BT + 0.8, 4.6, { alt: "압축 없이 초당 120장을 보내려면 123 MB/s가 필요하지만 USB 2.0은 60 MB/s까지", minPt: 11, rename: { "1280 × 800, 8 bit, 초당 120장 기준 (계산)": "압축 없이 초당 120장 보낼 때 (계산)" } });
-    table(s, cx + 0.25, BT + 1.15 + uh, cw - 0.5, [1.9, 1.75, 2.183], ["연결", "보낼 수 있는 양", "판단"], [
-      ["USB 2.0", "초당 60 MB까지", ["x", "모자람"]],
-      ["USB 3.0", "충분함", ["o", "산업용 카메라"]],
-      ["카메라 전용 단자", "초당 137장 확인", ["o", "Raspberry Pi 필요"]],
-    ], { name: "연결 방식 표", rowH: 0.52, fs: 14, hfs: 14 });
-    source(s, "카메라 조사 노트(2026-11-25): USB 2.0 계산, Basler 제품 문서(USB 3.0), Innomaker README(초당 137장)");
+    const s = tab(2, "카메라 조건 ④ 신호 연결", "신호 연결: 프린터와 박자 맞추기", "넷째는 연결입니다. 프린터가 20 µm마다 신호를 보내면, 카메라는 신호 하나에 사진 한 장씩 찍어야 사진마다 헤드 위치를 알 수 있습니다. 이것을 트리거라고 합니다. 또 찍은 사진을 압축 없이 초당 120장 보내려면 초당 123 MB가 필요한데, USB 2.0은 60 MB까지밖에 못 보냅니다. 그래서 USB 3.0이나 카메라 전용 단자로 연결해야 합니다.");
+    card(s, MX, BT, LW, HH, "트리거와 전송량 그림");
+    dotHead(s, MX + 0.3, BT + 0.18, LW - 0.6, "신호 하나에 사진 한 장");
+    const fh = placeFig(s, fig.trig, MX + 1.7, BT + 0.55, 3.3, { alt: "프린터가 보내는 신호마다 사진을 한 장씩 찍는 시간 그림", minPt: 13, maxPt: 14 });
+    dotHead(s, MX + 0.3, BT + 0.8 + fh, LW - 0.6, "압축 없이 보내려면 넓은 길이 필요");
+    placeFig(s, fig.usb, MX + 0.6, BT + 1.25 + fh, 5.0, { alt: "압축 없이 초당 120장을 보내려면 123 MB/s가 필요하지만 USB 2.0은 60 MB/s까지", minPt: 12, rename: { "1280 × 800, 8 bit, 초당 120장 기준 (계산)": "압축 없이 초당 120장 보낼 때 (계산)" } });
+    explain(s, RX, BT, RW, HH,
+      "프린터 신호에 맞춰 찍는 기능(트리거)과\n사진을 컴퓨터로 보내는 연결",
+      "사진마다 헤드 위치를 알아야 하고,\n연결이 느리면 사진을 다 못 보냄",
+      "3.3 V 트리거 입력\nUSB 3.0 또는 카메라 전용 단자",
+      "USB 2.0은 모자람 (필요 123 MB/s, 한도 60 MB/s)");
+    source(s, "카메라 조사 노트(2026-11-25): USB 2.0 계산, Basler 제품 문서(USB 3.0), Innomaker README");
   }
   // ── 렌즈 ──
   {
-    const s = tab(2, "카메라 조건 ⑤ 렌즈", "렌즈와 조리개", "마지막은 렌즈입니다. 조리개를 조이면 초점이 맞는 범위는 넓어지지만, 앞에서 본 스페클 오차가 커집니다. f/11까지 조이면 그 오차만으로 목표인 20 µm에 닿습니다. 그래서 조리개는 계산으로만 정하지 않고, 렌즈를 받은 뒤 시험해서 정하겠습니다. 카메라도 헤드에 달리니 가볍고 열에 견뎌야 합니다.");
-    const lw = 5.9, h = BB - BT, name = nextFig();
-    card(s, MX, BT, lw, h, name);
-    dotHead(s, MX + 0.3, BT + 0.18, lw - 0.6, "조리개를 조일수록 스페클 오차가 커짐");
-    barChart(s, name, MX + 0.15, BT + 0.6, lw - 0.3, h - 1.5, ["f/4", "f/5.6", "f/8", "f/11"], [7.2, 10.0, 14.3, 19.7], ["8CCFBF", "8CCFBF", "8CCFBF", HEX.accent4],
+    const s = tab(2, "카메라 조건 ⑤ 렌즈", "렌즈: 넓이와 초점 정하기", "마지막은 렌즈입니다. 렌즈는 찍는 넓이와 초점을 정하고, 조리개는 들어오는 빛의 양을 정합니다. 조리개를 조이면 초점이 맞는 범위는 넓어지지만, 앞에서 본 스페클 오차가 커집니다. f/11까지 조이면 그 오차만으로 목표 20 µm에 닿기 때문에, 조리개는 렌즈를 받아서 시험해 보고 정하겠습니다. 카메라는 헤드에 달리니 가볍고 열에 견뎌야 합니다.");
+    const name = nextFig();
+    card(s, MX, BT, LW, HH, name);
+    dotHead(s, MX + 0.3, BT + 0.18, LW - 0.6, "조리개를 조일수록 스페클 오차가 커짐");
+    barChart(s, name, MX + 0.15, BT + 0.6, LW - 0.3, HH - 1.5, ["f/4", "f/5.6", "f/8", "f/11"], [7.2, 10.0, 14.3, 19.7], ["8CCFBF", "8CCFBF", "8CCFBF", HEX.accent4],
       { series: "스페클 오차", yTitle: "높이 오차 (µm)", xTitle: "조리개 (f값)", max: 24, unit: 4, gapPct: 70 });
-    caption(s, name, "f/11까지 조이면 목표 오차 20 µm에 닿음 (450 nm, 계산)", MX + 0.3, BT + h - 0.85, lw - 0.6, 0.7);
-    infoCards(s, MX + lw + 0.2, BT, CW - lw - 0.2, h, [
-      ["렌즈", "초점거리 8 mm, 바꿔 끼울 수 있는 M12 또는 C 마운트"],
-      ["조리개", "조이면 초점 범위는 넓어지지만 스페클 오차가 커짐.\n받아서 시험해 보고 정함"],
-      ["필터", "450 nm는 필터 없이 시작하고, 시험 뒤에 정함"],
-      ["무게와 온도", "렌즈를 빼고 30 g 이하, 45~50 °C에서 동작"],
-    ], { fs: 15, tight: true });
+    caption(s, name, "f/11까지 조이면 목표 오차 20 µm에 닿음 (450 nm, 계산)", MX + 0.3, BT + HH - 0.85, LW - 0.6, 0.7);
+    explain(s, RX, BT, RW, HH,
+      "렌즈는 찍는 넓이와 초점을,\n조리개는 들어오는 빛의 양을 정함",
+      "조리개를 조이면 초점 범위는 넓어지지만\n스페클 오차가 커짐",
+      "초점거리 8 mm 렌즈\n조리개는 시험해서 정함",
+      "카메라는 렌즈 빼고 30 g 이하, 50 °C에서 동작");
     source(s, "M54 구성 문서, 렌즈 청사진 B5, 레이저 조사 보고서(2026-11-03)의 스페클 계산. 무게와 온도는 헤드 장착 기준");
   }
 
+
   // ══ 추천 ══════════════════════════════════════════════════
   pres.addSection({ title: TABS[3] });
-  // ── 추천 제품 ──
+  // ── 추천 레이저 ──
   {
-    const s = tab(3, "추천 ① 제품", "추천 제품", "추천은 짧게 말씀드리겠습니다. 레이저는 조건에 가장 가까운 FLEXPOINT MVpico 450 nm입니다. 다만 가격이 공개되지 않아서, 견적이 예산 안이면 이걸 사고 넘으면 Quarton 초록 레이저로 가겠습니다. 카메라는 두 가지 안이 있습니다. PC에 바로 연결하는 FLIR Firefly S와, Raspberry Pi를 새로 사서 붙이는 OV9281 보드입니다.");
-    const gap = 0.2, w = (CW - 2 * gap) / 3, h = 3.3;
-    [
-      [ic.laser, "레이저", "FLEXPOINT MVpico\n450 nm · 1 mW · 30°", ["견적이 예산 안이면 구매", "넘으면 Quarton 초록 레이저\n(14만~19만 원)"]],
-      [ic.pc, "카메라 안 A", "FLIR Firefly S를\nPC에 연결", ["약 44만 원, 재고 있음", "화면 일부만 찍어야\n초당 120장 (계산)"]],
-      [ic.chip, "카메라 안 B", "OV9281 보드 +\nRaspberry Pi 구입", ["약 33만~36만 원", "초당 120장 저장은\n받아서 확인"]],
-    ].forEach(([img, k, nm, items], i) => {
+    const s = tab(3, "추천 ① 레이저", "추천 레이저: FLEXPOINT MVpico", "추천 제품입니다. 레이저는 FLEXPOINT MVpico 450 nm입니다. 앞에서 본 조건과 하나씩 맞춰 보면, 파장 450 nm, 퍼짐각 30도, 직선도 0.1 %, 온도 1도에 10 µrad 이하로 대부분을 채웁니다. 무게도 약 10 g이라 헤드에 달기 좋습니다. 걸리는 점은 두 가지입니다. 공개된 가격이 없어 견적을 받아야 하고, 켜고 끄는 신호가 10 V 이상이라 전압을 바꿔 주는 부품이 필요합니다. 견적이 예산을 넘으면 Quarton 초록 레이저로 가겠습니다.");
+    const lw = 4.3;
+    card(s, MX, BT, lw, BB - BT, "MVpico 사진과 가격");
+    const pw = lw - 0.6, ph = 2.35, iw0 = ph * 900 / 675;
+    s.addImage({ path: IMG("photo_mvpico.jpg"), x: MX + (lw - iw0) / 2, y: BT + 0.3, w: iw0, h: ph, altText: "FLEXPOINT MVpico 레이저 모듈 사진(제조사)" });
+    tx(s, "FLEXPOINT MVpico", { x: MX + 0.3, y: BT + 0.45 + ph, w: pw, h: 0.45, fontSize: 20, bold: true, color: C.text2, valign: "middle" });
+    tx(s, "450 nm · 1 mW · 퍼짐각 30°", { x: MX + 0.3, y: BT + 0.9 + ph, w: pw, h: 0.38, fontSize: 15, color: C.accent5, valign: "middle" });
+    tx(s, [{ text: "가격  ", options: { bold: true, color: C.accent4 } }, { text: "공개 가격 없음 → 견적 요청" }], { x: MX + 0.3, y: BT + 1.4 + ph, w: pw, h: 0.4, fontSize: 16, valign: "middle" });
+    tx(s, "남는 예산 약 27만~37만 원 안이면 구매", { x: MX + 0.3, y: BT + 1.8 + ph, w: pw, h: 0.36, fontSize: 14, color: C.accent5, valign: "middle" });
+    const tx0 = MX + lw + 0.2, tw = CW - lw - 0.2;
+    table(s, tx0, BT, tw, [1.4, 2.4, 3.833], ["조건", "앞에서 정한 기준", "MVpico"], [
+      ["파장", "450 nm", ["o", "450 nm"]],
+      ["출력 · 등급", "0.9 mW 이하, Class 2", ["t", "1 mW, 등급 서류는 받아야 함"]],
+      ["선 두께", "60~80 µm", ["o", "약 81 µm, 초점 조절 가능 (계산)"]],
+      ["퍼짐각", "30°", ["o", "30° 주문 가능"]],
+      ["휨", "직선도가 적혀 있을 것", ["o", "직선도 ±0.1 %"]],
+      ["온도", "방향이 덜 흔들릴 것", ["o", "1 °C에 10 µrad 이하 (높이 약 1.2 µm)"]],
+      ["장착", "20 g 이하, 50 °C", ["o", "약 10 g (계산), 50 °C까지"]],
+      ["켜고 끄기", "프린터 신호로", ["t", "10~30 V 신호라 전압 변환 필요"]],
+    ], { name: "MVpico 조건 대조 표", rowH: 0.44, fs: 14, hfs: 14 });
+    strip(s, "예비안", "견적이 예산을 넘으면 Quarton VLM-520-56 (초록 520 nm, 14만~19만 원). 등급 · 무게는 맞지만 파장과 선 두께 보증이 아쉬움", { x: tx0, w: tw, y: BB - 0.85, h: 0.85, fs: 14 });
+    source(s, "FLEXPOINT MVpico 데이터시트(2025), 후보 전수 조사(2026-11-04). 사진: LASER COMPONENTS 보도 자료");
+  }
+  // ── 추천 카메라 ──
+  {
+    const s = tab(3, "추천 ② 카메라", "추천 카메라: 두 가지 안", "카메라는 두 가지 안입니다. 안 A는 FLIR Firefly S를 PC에 USB 3로 바로 연결하는 방법입니다. 흑백, 글로벌 셔터, 화소, 트리거, 무게를 모두 채우고 재고도 있습니다. 다만 화면 전체로는 초당 60장이라, 선이 있는 부분만 찍어야 120장이 됩니다. 안 B는 Innomaker OV9281 보드를 Raspberry Pi에 연결하는 방법입니다. 보드는 6만 7천 원으로 싸고 초당 137장까지 찍지만, Raspberry Pi를 새로 사야 합니다. 두 안 모두 카메라 조건은 채우니, 연결 방식과 돈 배분을 보고 정하면 됩니다.");
+    const gap = 0.2, w = (CW - gap) / 2, h = BB - BT;
+    const plans = [
+      { tag: "안 A · PC에 연결", name: "FLIR Firefly S\n(FFY-U3-16S2M)", img: "photo_firefly.jpg", ar: 500 / 520, alt: "FLIR Firefly S 카메라 사진(제조사)",
+        price: "약 44만 원, 재고 있음", detail: "카메라 35.9만 · 렌즈와 케이블 약 8만",
+        rows: [["흑백 · 글로벌 셔터", ["o", "둘 다 맞음"]], ["화소", ["o", "1440 × 1080, 3.45 µm"]], ["초당 120장", ["t", "약 500줄만 찍으면 (계산)"]], ["밝기 단계", ["o", "10비트"]], ["트리거 · 연결", ["o", "2.6~24 V 입력, USB 3"]], ["무게 · 온도", ["o", "20 g, 85 °C까지 (케이스)"]]] },
+      { tag: "안 B · Raspberry Pi에 연결", name: "Innomaker OV9281 보드\n(CAM-MIPI9281RAW-V2)", img: "photo_ov9281.jpg", ar: 1, alt: "Innomaker OV9281 카메라 보드를 Raspberry Pi에 연결한 사진(판매처)",
+        price: "약 33만~36만 원", detail: "보드 6.7만 · 렌즈 4.3만 · Pi 세트 22만~25만",
+        rows: [["흑백 · 글로벌 셔터", ["o", "둘 다 맞음"]], ["화소", ["o", "1280 × 800, 3 µm"]], ["초당 120장", ["o", "720줄에서 137장"]], ["밝기 단계", ["o", "10비트"]], ["트리거 · 연결", ["t", "3.3~5 V 입력, Pi 전용 단자"]], ["무게 · 온도", ["t", "4 g, 센서는 50 °C까지 안정"]]] },
+    ];
+    plans.forEach((p, i) => {
       const x = MX + i * (w + gap);
-      card(s, x, BT, w, h, k);
-      iconCircle(s, x + 0.3, BT + 0.3, 0.7, img, C.accent3, k);
-      tx(s, k, { x: x + 1.2, y: BT + 0.24, w: w - 1.4, h: 0.34, fontSize: 15, bold: true, color: C.accent3, valign: "middle" });
-      tx(s, nm, { x: x + 1.2, y: BT + 0.58, w: w - 1.4, h: 0.72, fontSize: 17, bold: true, color: C.text2, valign: "middle" });
-      tx(s, bullets(items, { gap: 6 }), { x: x + 0.3, y: BT + 1.55, w: w - 0.6, h: h - 1.65, fontSize: 15.5 });
+      card(s, x, BT, w, h, p.tag);
+      const ph = 1.75, pw = ph / p.ar;
+      s.addImage({ path: IMG(p.img), x: x + 0.25, y: BT + 0.2, w: pw, h: ph, altText: p.alt });
+      const ix = x + 0.45 + pw, iw = w - pw - 0.7;
+      tx(s, p.tag, { x: ix, y: BT + 0.18, w: iw, h: 0.34, fontSize: 14, bold: true, color: C.accent3, valign: "middle" });
+      tx(s, p.name, { x: ix, y: BT + 0.55, w: iw, h: 0.68, fontSize: 15.5, bold: true, color: C.text2, valign: "middle" });
+      tx(s, p.price, { x: ix, y: BT + 1.25, w: iw, h: 0.38, fontSize: 16, bold: true, color: C.accent4, valign: "middle" });
+      tx(s, p.detail, { x: ix, y: BT + 1.63, w: iw, h: 0.5, fontSize: 12.5, color: C.accent5, valign: "top" });
+      table(s, x + 0.25, BT + 2.25, w - 0.5, [2.0, w - 2.5], ["조건", "이 제품"], p.rows, { name: `${p.tag} 조건 대조 표`, rowH: 0.34, fs: 13.5, hfs: 13.5 });
     });
-    strip(s, "예산 밖", "Basler dart 카메라, Edmund · Picotronic 레이저는 120만 원 안에서 함께 살 수 없음", { y: BT + h + 0.2, h: 0.55, warn: true, fs: 15 });
-    strip(s, "사기 전에", "학교 안전 담당과 먼저 상의하고, 레이저 출구 가까이는 눈이 닿지 않게 가림", { y: BT + h + 0.9, h: 0.55, warn: true, fs: 15 });
-    source(s, "후보 전수 조사(2026-11-04), 카메라 조사 노트(11-25). 가격은 조사한 날의 값이고 MVpico 가격은 알 수 없음. 비교표는 부록");
+    source(s, "카메라 조사 노트(2026-11-25). 가격: DigiKey 한국(부가세 더함), 디바이스마트(12-01 확인). 사진: Teledyne, 디바이스마트");
   }
   // ── 예산과 다음 할 일 ──
   {
-    const s = tab(3, "추천 ② 예산과 할 일", "예산과 다음 할 일", "예산 120만 원에서 기준물과 거치대 값을 빼면 카메라와 레이저에 약 71만 원이 남습니다. 안 A를 고르면 레이저에 27만 원 정도, 안 B를 고르면 37만 원 정도가 남습니다. 먼저 견적을 요청해 두고, 오늘 카메라 안을 정한 다음, 견적이 오면 레이저를 정하겠습니다.");
+    const s = tab(3, "추천 ③ 예산과 할 일", "예산과 다음 할 일", "예산 120만 원에서 기준물과 거치대 값을 빼면 카메라와 레이저에 약 71만 원이 남습니다. 안 A를 고르면 레이저에 27만 원 정도, 안 B를 고르면 37만 원 정도가 남습니다. 먼저 견적을 요청해 두고, 오늘 카메라 안을 정한 다음, 견적이 오면 레이저를 정하겠습니다.");
     const lw = 7.5, h = BB - BT, name = nextFig();
     card(s, MX, BT, lw, h, name);
     dotHead(s, MX + 0.3, BT + 0.18, lw - 0.6, "측정 장비 예산 120만 원 (프린터 제외)");
